@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\LeaderboardController;
 use App\Http\Controllers\SharedStreakController;
 use App\Services\StreakService;
 use App\Http\Controllers\PertemananController;
@@ -57,15 +58,14 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/masjid-terdekat', function () {
         return view('masjidterdekat');
-    });
+    })->name('masjid-terdekat');
 
     Route::get('/arah-kiblat', function () {
         return view('arahkiblat');
-    });
+    })->name('arah-kiblat');
 
-    Route::get('/leaderboard', function () {
-        return view('leaderboard');
-    });
+    Route::get('/leaderboard', [LeaderboardController::class, 'index'])
+        ->name('leaderboard');
 
     // Fitur Pertemanan
     Route::get('/teman', [PertemananController::class, 'index'])
