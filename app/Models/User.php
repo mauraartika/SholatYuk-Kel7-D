@@ -108,6 +108,12 @@ class User extends Authenticatable
         return $this->hasMany(StatistikIbadah::class);
     }
 
+    // Relasi riwayat periode Mode Libur pengguna
+    public function modeLiburPeriods(): HasMany
+    {
+        return $this->hasMany(ModeLiburPeriod::class);
+    }
+
     // Relasi streak yang diikuti pengguna
     public function streaks(): BelongsToMany
     {
