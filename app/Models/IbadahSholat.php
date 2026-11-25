@@ -15,7 +15,6 @@ class IbadahSholat extends Model
         'jadwal_id',
         'tanggal',
         'waktu_pelaksanaan',
-        'tepat_waktu',
         'status',
         'keterangan',
     ];
@@ -24,7 +23,6 @@ class IbadahSholat extends Model
     {
         return [
             'tanggal' => 'date',
-            'tepat_waktu' => 'boolean',
         ];
     }
 
