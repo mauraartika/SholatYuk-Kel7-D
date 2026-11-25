@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\StreakService;
 use App\Models\IbadahSholat;
 use App\Models\JenisIbadah;
 use Illuminate\Http\Request;
@@ -27,7 +28,7 @@ class IbadahController extends Controller
     }
 
     // Menyimpan atau memperbarui catatan ibadah
-    public function store(Request $request)
+    public function store(Request $request, StreakService $streakService)
     {
         $user = Auth::user();
 
@@ -41,9 +42,8 @@ class IbadahController extends Controller
                             ->orWhere('user_id', $user->id);
                     }),
             ],
-            'tanggal' => ['required', 'date'],
+            'tanggal' => ['required', 'date', 'before_or_equal:today'],
             'waktu_pelaksanaan' => ['nullable', 'date_format:H:i'],
-            'tepat_waktu' => ['nullable', 'boolean'],
             'status' => ['required', Rule::in(['selesai', 'belum', 'libur'])],
             'keterangan' => ['nullable', 'string', 'max:255'],
         ]);
@@ -72,9 +72,12 @@ class IbadahController extends Controller
             $validated
         );
 
+        $streak = $streakService->sync($user);
+
         return response()->json([
             'message' => 'Catatan ibadah berhasil disimpan.',
             'data' => $ibadah->load('jenisIbadah'),
+            'streak' => $streak,
         ], 201);
     }
 }

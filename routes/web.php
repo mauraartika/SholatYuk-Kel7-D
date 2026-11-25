@@ -110,4 +110,15 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/api/suara-adzan', [SuaraAdzanController::class, 'store']);
     Route::delete('/api/suara-adzan/{id}', [SuaraAdzanController::class, 'destroy']);
     Route::post('/api/suara-adzan/select', [SuaraAdzanController::class, 'select']);
+
+    // API Streak Pribadi
+    Route::get('/api/streak', function (StreakService $streakService) {
+        return response()->json(
+            $streakService->sync(auth()->user())
+        );
+    });
+
+    Route::get('/streak', function () {
+        return view('streak');
+    })->name('streak.index');
 });
