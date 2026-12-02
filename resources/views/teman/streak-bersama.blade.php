@@ -575,6 +575,26 @@
             if (chatBody) {
                 chatBody.scrollTop = chatBody.scrollHeight;
             }
+
+            const reminderForm = document.querySelector('.composer form');
+
+            if (reminderForm) {
+                reminderForm.addEventListener('submit', function(event) {
+                    if (!reminderForm.checkValidity()) {
+                        return;
+                    }
+
+                    const sendButton = reminderForm.querySelector('.send-button');
+
+                    if (sendButton.disabled) {
+                        event.preventDefault();
+                        return;
+                    }
+
+                    sendButton.disabled = true;
+                    sendButton.textContent = 'Mengirim...';
+                });
+            }
         });
     </script>
 

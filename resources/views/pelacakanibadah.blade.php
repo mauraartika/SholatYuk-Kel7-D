@@ -360,6 +360,11 @@
             'Isya': 5
         };
 
+        function getTanggalCatatan(tanggalString) {
+            if (!tanggalString) return '';
+            return String(tanggalString).substring(0, 10);
+        }
+
         function getTanggalHariIni() {
             const tanggal = new Date();
 
@@ -401,6 +406,7 @@
         }
 
         // Mengambil riwayat ibadah dari database
+
         async function loadTodayPrayers() {
             try {
                 const response = await fetch('/api/ibadah', {
@@ -416,6 +422,14 @@
                 }
 
                 const tanggalHariIni = getTanggalHariIni();
+                // Hitung sholat sunnah yang selesai hari ini dari database
+                const totalSunnah = data.data.filter(item =>
+                    item.status === 'selesai' &&
+                    getTanggalCatatan(item.tanggal) === tanggalHariIni &&
+                    item.jenis_ibadah?.kategori === 'sunnah'
+                ).length;
+
+                updateSunnahProgress(totalSunnah);
 
                 // Reset tampilan tombol
                 document.querySelectorAll('.prayer-item button').forEach(button => {
@@ -429,7 +443,14 @@
 
                 // Tampilkan catatan yang sudah tersimpan
                 data.data.forEach(item => {
-                    const tanggalCatatan = String(item.tanggal).substring(0, 10);
+
+                    // Konversi tanggal API ke tanggal lokal browser (WIB)
+                    const tanggalObj = new Date(item.tanggal);
+
+                    const tanggalCatatan =
+                        tanggalObj.getFullYear() + '-' +
+                        String(tanggalObj.getMonth() + 1).padStart(2, '0') + '-' +
+                        String(tanggalObj.getDate()).padStart(2, '0');
 
                     if (
                         tanggalCatatan === tanggalHariIni &&
@@ -459,6 +480,7 @@
                 showToast('Riwayat ibadah gagal dimuat.');
             }
         }
+
 
         // Menyimpan atau membatalkan catatan ibadah
         async function toggleWajib(button, nama) {
@@ -524,17 +546,13 @@
             }
         }
 
-        // Progress sunnah sementara menggunakan localStorage
-        function updateSunnahProgress() {
-            const saved = Number(
-                localStorage.getItem('sholatYukSunnahCount') || 0
-            );
-
+        // Memperbarui progress sholat sunnah dari database
+        function updateSunnahProgress(total) {
             document.getElementById('sunnahCount').textContent =
-                saved + ' tercatat';
+                total + ' tercatat';
 
             document.getElementById('sunnahProgress').style.width =
-                (Math.min(saved, 4) / 4 * 100) + '%';
+                (Math.min(total, 4) / 4 * 100) + '%';
         }
 
         // Menampilkan tanggal hari ini
@@ -547,7 +565,6 @@
             });
 
         // Inisialisasi halaman
-        updateSunnahProgress();
         loadTodayPrayers();
     </script>
 </body>

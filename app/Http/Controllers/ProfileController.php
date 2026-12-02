@@ -19,40 +19,58 @@ class ProfileController extends Controller
         $user = Auth::user();
 
         DB::transaction(function () use ($request, $user) {
+
+            // Ambil dan kunci data pengguna selama transaksi.
+            $user = $user->newQuery()
+                ->whereKey($user->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
             $modeLiburSebelumnya = (bool) $user->mode_libur;
             $modeLiburSekarang = $request->boolean('mode_libur');
 
-            // Aktivasi Mode Libur
-            if (!$modeLiburSebelumnya && $modeLiburSekarang) {
-                $user->tgl_mulai_libur = now()->toDateString();
+            // Validasi khusus Mode Libur.
+            // Hanya pengguna perempuan yang boleh mengaktifkannya.
+            if ($modeLiburSekarang && $user->gender !== 'P') {
+                abort(403, 'Mode Libur hanya tersedia bagi pengguna perempuan.');
             }
 
-            // Deaktivasi Mode Libur
+            $tanggalHariIni = Carbon::today()->toDateString();
+
+            // Aktivasi Mode Libur.
+            if (!$modeLiburSebelumnya && $modeLiburSekarang) {
+                $user->tgl_mulai_libur = $tanggalHariIni;
+
+                $user->modeLiburPeriods()->create([
+                    'tanggal_mulai' => $tanggalHariIni,
+                    'tanggal_selesai' => null,
+                ]);
+            }
+
+            // Deaktivasi Mode Libur.
             if ($modeLiburSebelumnya && !$modeLiburSekarang) {
+
                 if ($user->tgl_mulai_libur) {
-                    $tanggalMulai = Carbon::parse($user->tgl_mulai_libur);
-                    $tanggalSekarang = now()->startOfDay();
 
-                    $durasiLibur = max(
-                        0,
-                        (int) $tanggalMulai->startOfDay()
-                            ->diffInDays($tanggalSekarang)
-                    );
+                    $periodeAktif = $user->modeLiburPeriods()
+                        ->whereNull('tanggal_selesai')
+                        ->orderByDesc('tanggal_mulai')
+                        ->first();
 
-                    // Sesuaikan tanggal aktivitas streak pribadi
-                    if ($durasiLibur > 0) {
-                        $streakPribadi = $user->streaks()
-                            ->where('streak.tipe', 'pribadi')
-                            ->whereNotNull('streak.tgl_terakhir_aktif')
-                            ->get();
+                    if ($periodeAktif) {
 
-                        foreach ($streakPribadi as $streak) {
-                            $streak->tgl_terakhir_aktif =
-                                Carbon::parse($streak->tgl_terakhir_aktif)
-                                    ->addDays($durasiLibur);
+                        $periodeAktif->update([
+                            'tanggal_selesai' => $tanggalHariIni,
+                        ]);
 
-                            $streak->save();
-                        }
+                    } else {
+
+                        // Fallback untuk data lama yang belum memiliki
+                        // catatan periode Mode Libur.
+                        $user->modeLiburPeriods()->create([
+                            'tanggal_mulai' => $user->tgl_mulai_libur,
+                            'tanggal_selesai' => $tanggalHariIni,
+                        ]);
                     }
                 }
 
@@ -61,11 +79,10 @@ class ProfileController extends Controller
 
             $user->mode_libur = $modeLiburSekarang;
 
-            // Pengaturan DND
+            // Pengaturan DND.
             $user->dnd = $request->boolean('dnd');
 
             // Saat DND aktif, pertahankan preferensi notifikasi sebelumnya.
-            // Saat DND nonaktif, pengguna dapat memperbarui preferensinya.
             if (!$user->dnd) {
                 $user->notif_adzan_aktif =
                     $request->boolean('notif_adzan_aktif');

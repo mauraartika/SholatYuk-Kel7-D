@@ -410,6 +410,11 @@
             ].join('-');
         }
 
+        function getTanggalCatatan(tanggalString) {
+            if (!tanggalString) return '';
+            return String(tanggalString).substring(0, 10);
+        }
+
         function getCustomPrayers() {
             return customPrayers;
         }
@@ -474,7 +479,7 @@
 
                     const record = ibadahResult.data.find(item =>
                         Number(item.jenis_ibadah_id) === id &&
-                        String(item.tanggal).substring(0, 10) === tanggalHariIni
+                        getTanggalCatatan(item.tanggal) === tanggalHariIni
                     );
 
                     button.classList.remove('done');
@@ -499,7 +504,7 @@
                     ibadahResult.data
                     .filter(item =>
                         item.status === 'selesai' &&
-                        String(item.tanggal).substring(0, 10) === tanggalHariIni
+                        getTanggalCatatan(item.tanggal) === tanggalHariIni
                     )
                     .map(item => Number(item.jenis_ibadah_id))
                 );

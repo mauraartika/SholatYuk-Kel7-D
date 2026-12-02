@@ -12,6 +12,7 @@ use Illuminate\Validation\Rule;
 class IbadahController extends Controller
 {
     // Menampilkan riwayat ibadah pengguna
+
     public function index(Request $request)
     {
         $user = Auth::user();
@@ -19,13 +20,20 @@ class IbadahController extends Controller
         $riwayat = $user->ibadahSholat()
             ->with('jenisIbadah')
             ->orderByDesc('tanggal')
-            ->get();
+            ->get()
+            ->map(function ($ibadah) {
+                $data = $ibadah->toArray();
+                $data['tanggal'] = $ibadah->tanggal->format('Y-m-d');
+
+                return $data;
+            });
 
         return response()->json([
             'message' => 'Riwayat ibadah berhasil diambil.',
             'data' => $riwayat,
         ]);
     }
+
 
     // Menyimpan atau memperbarui catatan ibadah
     public function store(Request $request, StreakService $streakService)
@@ -74,9 +82,14 @@ class IbadahController extends Controller
 
         $streak = $streakService->sync($user);
 
+        $ibadah->load('jenisIbadah');
+
+        $dataIbadah = $ibadah->toArray();
+        $dataIbadah['tanggal'] = $ibadah->tanggal->format('Y-m-d');
+
         return response()->json([
             'message' => 'Catatan ibadah berhasil disimpan.',
-            'data' => $ibadah->load('jenisIbadah'),
+            'data' => $dataIbadah,
             'streak' => $streak,
         ], 201);
     }

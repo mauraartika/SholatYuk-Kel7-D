@@ -110,21 +110,28 @@
                                 </label>
                             </div>
 
-                            <!-- Toggle Mode Libur -->
-                            <div class="flex items-center justify-between border-b border-gray-100 pb-4">
-                                <div>
-                                    <div class="font-medium text-gray-800">Mode Libur (Haid/Sakit)</div>
-                                    <div class="text-sm text-gray-500">Nonaktifkan pengingat sholat wajib sementara
-                                        waktu.</div>
-                                </div>
-                                <label class="relative inline-flex items-center cursor-pointer">
-                                    <input type="checkbox" name="mode_libur" id="toggle-libur" value="1"
-                                        class="sr-only peer" {{ Auth::user()->mode_libur ? 'checked' : '' }}>
-                                    <div
-                                        class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-[#2a4d38]/50 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#2a4d38]">
+                            @if (Auth::user()->gender === 'P')
+                                <!-- Toggle Mode Libur khusus perempuan -->
+                                <div class="flex items-center justify-between border-b border-gray-100 pb-4">
+                                    <div>
+                                        <div class="font-medium text-gray-800">
+                                            Mode Libur (Haid/Nifas)
+                                        </div>
+                                        <div class="text-sm text-gray-500">
+                                            Jeda pencatatan sholat wajib dan perhitungan streak
+                                            selama masa haid atau nifas.
+                                        </div>
                                     </div>
-                                </label>
-                            </div>
+
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" name="mode_libur" id="toggle-libur" value="1"
+                                            class="sr-only peer" {{ Auth::user()->mode_libur ? 'checked' : '' }}>
+                                        <div
+                                            class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-[#2a4d38]/50 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#2a4d38]">
+                                        </div>
+                                    </label>
+                                </div>
+                            @endif
 
                             <!-- Toggle Notif Adzan -->
                             <div class="flex items-center justify-between border-b border-gray-100 pb-4">

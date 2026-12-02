@@ -16,33 +16,40 @@ return new class extends Migration
                 ->cascadeOnDelete();
         });
 
-        DB::statement("
-            ALTER TABLE pertemanan
-            ADD CONSTRAINT pertemanan_pengguna_berbeda
-            CHECK (pengguna1_id < pengguna2_id)
-        ");
+        // CHECK CONSTRAINT menggunakan sintaks PostgreSQL.
+        // SQLite tidak mendukung ALTER TABLE ADD CONSTRAINT.
+        if (DB::connection()->getDriverName() === 'pgsql') {
+            DB::statement("
+                ALTER TABLE pertemanan
+                ADD CONSTRAINT pertemanan_pengguna_berbeda
+                CHECK (pengguna1_id < pengguna2_id)
+            ");
 
-        DB::statement("
-            ALTER TABLE pertemanan
-            ADD CONSTRAINT pertemanan_pengirim_valid
-            CHECK (
-                pengirim_id = pengguna1_id
-                OR pengirim_id = pengguna2_id
-            )
-        ");
+            DB::statement("
+                ALTER TABLE pertemanan
+                ADD CONSTRAINT pertemanan_pengirim_valid
+                CHECK (
+                    pengirim_id = pengguna1_id
+                    OR pengirim_id = pengguna2_id
+                )
+            ");
+        }
     }
 
     public function down(): void
     {
-        DB::statement("
-            ALTER TABLE pertemanan
-            DROP CONSTRAINT IF EXISTS pertemanan_pengirim_valid
-        ");
+        // Penghapusan CHECK CONSTRAINT khusus PostgreSQL.
+        if (DB::connection()->getDriverName() === 'pgsql') {
+            DB::statement("
+                ALTER TABLE pertemanan
+                DROP CONSTRAINT IF EXISTS pertemanan_pengirim_valid
+            ");
 
-        DB::statement("
-            ALTER TABLE pertemanan
-            DROP CONSTRAINT IF EXISTS pertemanan_pengguna_berbeda
-        ");
+            DB::statement("
+                ALTER TABLE pertemanan
+                DROP CONSTRAINT IF EXISTS pertemanan_pengguna_berbeda
+            ");
+        }
 
         Schema::table('pertemanan', function (Blueprint $table) {
             $table->dropForeign(['pengirim_id']);

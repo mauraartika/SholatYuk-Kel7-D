@@ -32,7 +32,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 // 3. Protected Dashboard (Only accessible after logging in)
 Route::get('/home', function () {
     return view('home');
-})->middleware('auth');
+})->middleware('auth')->name('home');
 
 // Profile
 

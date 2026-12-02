@@ -12,7 +12,8 @@ class StreakService
 {
     /**
      * Menghitung ulang streak pribadi berdasarkan lima sholat wajib.
-     * Hari dalam periode Mode Libur dilewati tanpa memutus streak.
+     * Tanggal mulai Mode Libur tetap dihitung jika lima sholat selesai.
+     * Tanggal Mode Libur lainnya dilewati tanpa memutus streak.
      */
     public function sync(User $user): array
     {
@@ -27,7 +28,6 @@ class StreakService
                 ->where('kategori', 'wajib')
                 ->pluck('id');
 
-            // Pastikan data master sesuai aturan lima sholat wajib.
             if ($jenisSholatWajib->count() !== 5) {
                 throw new \RuntimeException(
                     'Data master harus memiliki tepat lima jenis sholat wajib.'
@@ -68,7 +68,7 @@ class StreakService
                     ];
                 });
 
-            // Memeriksa apakah suatu tanggal termasuk Mode Libur.
+            // Memeriksa apakah tanggal termasuk periode Mode Libur.
             $isLiburDate = function (string $date) use ($liburPeriods) {
                 foreach ($liburPeriods as $period) {
                     if (
@@ -82,49 +82,87 @@ class StreakService
                 return false;
             };
 
+            // Memeriksa apakah tanggal merupakan tanggal mulai Mode Libur.
+            $isLiburStartDate = function (string $date) use ($liburPeriods) {
+                foreach ($liburPeriods as $period) {
+                    if ($date === $period['mulai']) {
+                        return true;
+                    }
+                }
+
+                return false;
+            };
+
             $run = 0;
             $runStart = null;
             $lastComplete = null;
 
-            // Periksa kondisi hari ini.
-            $todayIsLibur = $isLiburDate($todayString);
-
+            // Periksa apakah lima sholat wajib hari ini sudah selesai.
             $todayComplete = (int) (
                 $completeDays[$todayString] ?? 0
             ) >= 5;
 
+            $todayIsLibur = $isLiburDate($todayString);
+            $todayIsLiburStart = $isLiburStartDate($todayString);
+
             $checkDate = $today->copy();
 
-            // Hari ini belum lengkap atau sedang Mode Libur:
-            // pemeriksaan dimulai dari kemarin.
-            if ($todayIsLibur || !$todayComplete) {
+            // Hari ini dapat dihitung jika:
+            // 1. Lima sholat wajib sudah selesai.
+            // 2. Bukan tanggal Mode Libur, atau merupakan tanggal mulai
+            //    Mode Libur yang lima sholatnya sudah selesai.
+            $todayCanCount = $todayComplete &&
+                (!$todayIsLibur || $todayIsLiburStart);
+
+            $yesterdayString = $today->copy()->subDay()->toDateString();
+
+            $todayIsFirstActiveAfterLibur = $liburPeriods->contains(
+                fn($period) => $period['selesai'] === $yesterdayString
+            );
+
+            if (!$todayCanCount && !$todayIsFirstActiveAfterLibur) {
                 $checkDate->subDay();
             }
 
+            if (!$todayCanCount && $todayIsFirstActiveAfterLibur) {
+                $checkDate = null;
+            }
+
             // Hitung streak secara mundur.
-            while (true) {
+            while ($checkDate !== null) {
 
                 $dateString = $checkDate->toDateString();
-
-                // Tanggal Mode Libur dilewati.
-                if ($isLiburDate($dateString)) {
-                    $checkDate->subDay();
-                    continue;
-                }
 
                 $isComplete = (int) (
                     $completeDays[$dateString] ?? 0
                 ) >= 5;
 
-                // Hari aktif yang tidak memenuhi lima sholat
-                // wajib akan memutus rangkaian streak.
+                $dateIsLibur = $isLiburDate($dateString);
+                $dateIsLiburStart = $isLiburStartDate($dateString);
+
+                // Tanggal Mode Libur selain tanggal mulainya dilewati.
+                if ($dateIsLibur && !$dateIsLiburStart) {
+                    $checkDate->subDay();
+                    continue;
+                }
+
+                // Tanggal mulai Mode Libur yang belum menyelesaikan
+                // lima sholat wajib juga dilewati.
+                if ($dateIsLiburStart && !$isComplete) {
+                    $checkDate->subDay();
+                    continue;
+                }
+
+                // Hari aktif yang tidak memenuhi lima sholat wajib
+                // akan memutus rangkaian streak.
                 if (!$isComplete) {
                     break;
                 }
 
                 $run++;
 
-                // Tanggal terakhir aktif.
+                // Tanggal terakhir yang berhasil menyelesaikan
+                // lima sholat wajib.
                 if ($lastComplete === null) {
                     $lastComplete = $dateString;
                 }
@@ -143,7 +181,6 @@ class StreakService
                     'tanggal_mulai' => $runStart,
                     'tgl_terakhir_aktif' => $lastComplete,
                 ]);
-
             } elseif ($run > 0) {
 
                 $streak = Streak::create([
