@@ -972,6 +972,7 @@
         };
 
         const overlay = document.getElementById('adzanOverlay');
+        let adzanOpener = null;
         const soundList = document.getElementById('soundList');
         const errorBox = document.getElementById('adzanError');
         const toastEl = document.getElementById('toast');
@@ -1289,6 +1290,8 @@
 
         /* ====== OPEN / CLOSE ====== */
         async function openAdzan() {
+            adzanOpener = document.activeElement;
+
             selectedSoundId = savedSoundId;
 
             errorBox.classList.remove('show');
@@ -1314,8 +1317,22 @@
 
         function closeAdzan() {
             stopAudio();
+
+            // Lepaskan fokus dari elemen di dalam modal.
+            if (overlay.contains(document.activeElement)) {
+                document.activeElement.blur();
+            }
+
+            // Sembunyikan modal.
             overlay.classList.remove('show');
             overlay.setAttribute('aria-hidden', 'true');
+
+            // Kembalikan fokus ke tombol pembuka modal.
+            if (adzanOpener && typeof adzanOpener.focus === 'function') {
+                adzanOpener.focus();
+            }
+
+            adzanOpener = null;
         }
 
         /* ====== VALIDASI + SIMPAN ====== */
@@ -1620,6 +1637,8 @@
 
         initializeAdzan();
     </script>
+
+    @vite('resources/js/app.js')
 
 </body>
 

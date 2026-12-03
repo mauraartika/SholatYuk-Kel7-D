@@ -40,6 +40,16 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
     Route::put('/profile/update-preferences', [ProfileController::class, 'updatePreferences']);
 
+    Route::get('/api/notifikasi/preferences', function () {
+        $user = auth()->user();
+
+        return response()->json([
+            'dnd' => (bool) $user->dnd,
+            'notif_adzan_aktif' => (bool) $user->notif_adzan_aktif,
+            'notif_dalil_aktif' => (bool) $user->notif_dalil_aktif,
+        ]);
+    });
+
     Route::get('/pelacakan-ibadah', function () {
         return view('pelacakanibadah');
     });
@@ -47,6 +57,10 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/pengaturan-notifikasi', function () {
         return view('notifikasi-audio');
     });
+
+    Route::get('/jadwal-sholat', function () {
+        return view('jadwal-sholat');
+    })->name('jadwal-sholat');
 
     Route::get('/sholat-sunnah', function () {
         return view('sholatsunnah');

@@ -363,9 +363,15 @@
             <span>SholatYuk</span>
         </a>
 
-        <a href="{{ url('/') }}" class="back-link">
-            ← Kembali ke beranda
-        </a>
+        <div style="display: flex; align-items: center; gap: 24px;">
+            <a href="{{ route('teman.index') }}" class="back-link">
+                Teman
+            </a>
+
+            <a href="{{ route('home') }}" class="back-link">
+                ← Kembali ke beranda
+            </a>
+        </div>
     </header>
 
     <main class="wrap">
