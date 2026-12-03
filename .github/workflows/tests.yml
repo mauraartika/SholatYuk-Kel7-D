@@ -68,8 +68,8 @@ jobs:
       - name: Generate app key
         run: php artisan key:generate
 
-      - name: Run database migrations
-        run: php artisan migrate --force
+      - name: Run database migrations and seeders
+        run: php artisan migrate --force --seed
 
       - name: Execute tests
         run: php artisan test
