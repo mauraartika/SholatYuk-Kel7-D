@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -416,15 +415,15 @@
 <body>
 
 <nav class="navbar">
-    <a href="{{ url('/') }}" class="brand">Sholat<span>Yuk.</span></a>
+    <a href="{{ route('home') }}" class="brand">Sholat<span>Yuk.</span></a>
 
     <div class="nav-links">
-        <a href="{{ url('/') }}">Beranda</a>
+        <a href="{{ route('home') }}">Beranda</a>
         <a href="#" class="active">Masjid Terdekat</a>
-        <a href="{{ url('/kiblat') }}">Arah Kiblat</a>
+        <a href="{{ route('arah-kiblat') }}">Arah Kiblat</a>
     </div>
 
-    <a href="{{ url('/') }}" class="back-link">← Kembali</a>
+    <a href="{{ route('home') }}" class="back-link">← Kembali</a>
 </nav>
 
 <main class="container">
@@ -504,6 +503,7 @@
     let mosqueMarkers = [];
     let userMarker = null;
     let mosqueData = [];
+    let searchRequestId = 0;
 
     // Inisialisasi peta
     map = L.map('map').setView([-7.2575, 112.7521], 13);
@@ -582,17 +582,42 @@
         );
     }
 
+
     async function searchMosques() {
         if (userLat === null || userLng === null) {
             return;
         }
 
+        const requestId = ++searchRequestId;
+
         const radius = document.getElementById('radius').value;
         const list = document.getElementById('mosqueList');
         const status = document.getElementById('status');
 
-        list.innerHTML = '<div class="empty">Sedang mencari masjid terdekat...</div>';
-        status.textContent = 'Mengambil data masjid dari OpenStreetMap...';
+        const resultCount = document.getElementById('resultCount');
+
+        // Kosongkan hasil pencarian sebelumnya.
+        mosqueData = [];
+        resultCount.textContent = '0 masjid ditemukan';
+
+        // Hapus marker masjid sebelumnya dari peta.
+        mosqueMarkers.forEach(marker => map.removeLayer(marker));
+        mosqueMarkers = [];
+
+        const endpoints = [
+            'https://overpass-api.de/api/interpreter',
+            'https://overpass.kumi.systems/api/interpreter',
+            'https://overpass.private.coffee/api/interpreter'
+        ];
+
+        list.innerHTML = `
+            <div class="empty">
+                <span>🕌</span>
+                Sedang mencari masjid terdekat...
+            </div>
+        `;
+
+        status.textContent = 'Menghubungi OpenStreetMap...';
 
         const query = `
             [out:json][timeout:25];
@@ -603,54 +628,128 @@
             out center tags;
         `;
 
-        try {
-            const response = await fetch(
-                'https://overpass-api.de/api/interpreter',
-                {
+        let data = null;
+        let lastError = null;
+
+        for (let i = 0; i < endpoints.length; i++) {
+            // Abaikan pencarian lama jika ada permintaan baru.
+            if (requestId !== searchRequestId) return;
+
+            const endpoint = endpoints[i];
+
+            status.textContent =
+                `Mencoba server OpenStreetMap (${i + 1}/${endpoints.length})...`;
+
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 35000);
+
+            try {
+                const response = await fetch(endpoint, {
                     method: 'POST',
-                    body: 'data=' + encodeURIComponent(query)
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+                    },
+                    body: new URLSearchParams({
+                        data: query
+                    }),
+                    signal: controller.signal
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
                 }
-            );
 
-            if (!response.ok) {
-                throw new Error('Gagal mengambil data masjid.');
-            }
+                const result = await response.json();
 
-            const data = await response.json();
+                if (!result || !Array.isArray(result.elements)) {
+                    throw new Error('Format data dari server tidak valid.');
+                }
 
-            mosqueData = data.elements.map(item => {
-                const lat = item.lat ?? item.center?.lat;
-                const lng = item.lon ?? item.center?.lon;
+                data = result;
+                break;
 
-                if (lat == null || lng == null) return null;
+            } catch (error) {
+                lastError = error;
 
-                const distance = calculateDistance(
-                    userLat, userLng, lat, lng
+                console.warn(
+                    `Overpass endpoint ${i + 1} gagal:`,
+                    endpoint,
+                    error
                 );
 
+            } finally {
+                clearTimeout(timeout);
+            }
+        }
+
+        // Pastikan respons masih berasal dari pencarian terbaru.
+        if (requestId !== searchRequestId) return;
+
+        if (!data) {
+            mosqueData = [];
+            resultCount.textContent = '0 masjid ditemukan';
+
+            list.innerHTML = `
+                <div class="empty">
+                    <span>⚠️</span>
+                    <p>Data masjid gagal dimuat.</p>
+                    <p>Server OpenStreetMap sedang tidak dapat diakses.
+                    Silakan coba beberapa saat lagi.</p>
+                    <button class="primary-btn" onclick="searchMosques()">
+                        Coba Lagi
+                    </button>
+                </div>
+            `;
+
+            status.textContent =
+                'Pencarian gagal. ' + (lastError?.message || 'Terjadi gangguan.');
+
+            console.error('Semua endpoint Overpass gagal:', lastError);
+            return;
+        }
+
+        // Olah data masjid.
+        mosqueData = data.elements
+            .map(item => {
+                const lat = Number(item.lat ?? item.center?.lat);
+                const lng = Number(item.lon ?? item.center?.lon);
+
+                if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
+                    return null;
+                }
+
+                const tags = item.tags || {};
+
+                const distance = calculateDistance(
+                    userLat,
+                    userLng,
+                    lat,
+                    lng
+                );
+
+                const address =
+                    tags['addr:full'] ||
+                    tags['addr:street'] ||
+                    tags['addr:place'] ||
+                    tags['addr:suburb'] ||
+                    tags['addr:city'] ||
+                    'Alamat belum tersedia';
+
                 return {
-                    id: item.id,
-                    lat: lat,
-                    lng: lng,
-                    name: item.tags?.name || 'Masjid tanpa nama',
-                    address: item.tags?.['addr:street'] || 'Alamat belum tersedia',
-                    distance: distance
+                    id: item.type + '-' + item.id,
+                    lat,
+                    lng,
+                    name: tags.name || tags['name:id'] || 'Masjid tanpa nama',
+                    address,
+                    distance
                 };
             })
             .filter(Boolean)
             .sort((a, b) => a.distance - b.distance);
 
-            displayMosques();
-        } catch (error) {
-            list.innerHTML = `
-                <div class="empty">
-                    <span>⚠️</span>
-                    Data masjid gagal dimuat.<br>
-                    Periksa koneksi internet lalu coba lagi.
-                </div>
-            `;
-            status.textContent = error.message;
-        }
+        if (requestId !== searchRequestId) return;
+
+        displayMosques();
     }
 
     function displayMosques() {

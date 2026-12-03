@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#f7f7f2">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>SholatYuk — Temani Setiap Waktu Sholat</title>
 
@@ -728,6 +729,112 @@
             height: 100%;
             cursor: pointer;
         }
+
+        /* COMMUNITY MODAL */
+        .community-trigger {
+            width: 100%;
+            font-family: inherit;
+            color: inherit;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .community-dialog {
+            width: min(520px, calc(100% - 32px));
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            padding: 30px;
+            background: var(--paper);
+            color: var(--ink);
+            box-shadow: 0 25px 70px rgba(0, 0, 0, .18);
+        }
+
+        .community-dialog::backdrop {
+            background: rgba(24, 37, 30, .48);
+            backdrop-filter: blur(4px);
+        }
+
+        .community-dialog-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .community-dialog-header h3 {
+            font: 600 25px var(--serif);
+            margin: 0;
+        }
+
+        .community-close {
+            border: none;
+            background: var(--mint);
+            border-radius: 50%;
+            width: 34px;
+            height: 34px;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .community-description {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+            margin-bottom: 24px;
+        }
+
+        .community-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .community-option {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 20px;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: white;
+            transition: .2s ease;
+        }
+
+        .community-option:hover {
+            transform: translateY(-3px);
+            border-color: #9aaf9b;
+            box-shadow: 0 12px 25px rgba(27, 47, 34, .07);
+        }
+
+        .community-option-icon {
+            font-size: 27px;
+        }
+
+        .community-option strong {
+            font: 600 19px var(--serif);
+        }
+
+        .community-option small {
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .community-option span:last-child {
+            color: var(--green);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        @media (max-width: 520px) {
+            .community-dialog {
+                padding: 23px;
+            }
+
+            .community-options {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 </head>
 
@@ -736,17 +843,37 @@
     <!-- NAVBAR -->
     <header class="wrap topbar">
 
-        <a class="brand" href="{{ url('/') }}">
+        <a class="brand" href="{{ url('/home') }}">
             <span class="brand-mark">☾</span>
             <span>SholatYuk</span>
         </a>
 
         <nav class="nav" aria-label="Navigasi utama">
-            <a href="#fitur">Fitur</a>
-            <a href="#tentang">Tentang</a>
-            <a href="#mulai" class="nav-cta">
-                Mulai Jelajahi ↗
-            </a>
+            @auth
+                <!-- Greeting & Clickable Profile Picture -->
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <span style="font-weight: 600; color: #2a4d38;">
+                        Welcome back, {{ Auth::user()->name }}
+                    </span>
+                    <!-- Profile Picture (Inisial Nama) -->
+                    <a href="{{ url('/profile') }}" title="Buka Profil"
+                        style="display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; background-color: #2a4d38; color: white; border-radius: 50%; font-weight: bold; text-decoration: none; font-size: 1.1rem; border: 2px solid #e2e8e0; transition: transform 0.2s;"
+                        onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                        {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                    </a>
+                </div>
+
+                <!-- Logout must be a POST request in Laravel to prevent CSRF attacks -->
+                {{-- <form action="{{ url('/logout') }}" method="POST" style="margin: 0;">
+                    @csrf
+                    <button type="submit" class="nav-cta" style="background: none; cursor: pointer; font-family: inherit;">
+                        Log out
+                    </button>
+                </form> --}}
+            @endauth
+
+
+
         </nav>
 
     </header>
@@ -982,14 +1109,16 @@
                         </p>
                     </article>
 
-                    <a href="{{ url('/leaderboard') }}" class="feature">
+                    <button type="button" class="feature community-trigger" id="communityTrigger"
+                        aria-haspopup="dialog" aria-controls="communityDialog">
+
                         <div class="feature-icon">♧</div>
                         <h3>Komunitas & motivasi</h3>
                         <p>
                             Bangun semangat melalui streak, pencapaian, leaderboard
                             dan fitur sosial bersama teman.
                         </p>
-                    </a>
+                    </button>
 
                     <a href="/pengaturan-notifikasi" class="feature-link">
                         <article class="feature">
@@ -1011,20 +1140,63 @@
                         </p>
                     </article>
 
-                    <article class="feature">
-                        <div class="feature-icon">۞</div>
-                        <h3>Al-Qur'an</h3>
-                        <p>
-                            Akses ruang baca Al-Qur'an sebagai bagian
-                            dari perjalanan ibadah harian.
-                        </p>
-                    </article>
-
                 </div>
 
             </div>
 
         </section>
+
+        <!-- COMMUNITY MODAL -->
+        <dialog class="community-dialog" id="communityDialog">
+
+            <div class="community-dialog-header">
+                <h3>Jelajahi Komunitas</h3>
+
+                <form method="dialog">
+                    <button class="community-close" aria-label="Tutup">
+                        &times;
+                    </button>
+                </form>
+            </div>
+
+            <p class="community-description">
+                Pilih aktivitas yang ingin kamu kunjungi.
+                Bangun semangat ibadah bersama komunitas SholatYuk.
+            </p>
+
+            <div class="community-options">
+
+                <a href="{{ route('leaderboard') }}" class="community-option">
+
+                    <span class="community-option-icon">🏆</span>
+
+                    <strong>Leaderboard</strong>
+
+                    <small>
+                        Lihat peringkat dan perkembangan ibadah
+                        komunitas.
+                    </small>
+
+                    <span>Lihat peringkat →</span>
+                </a>
+
+                <a href="{{ route('teman.index') }}" class="community-option">
+
+                    <span class="community-option-icon">👥</span>
+
+                    <strong>Pertemanan</strong>
+
+                    <small>
+                        Cari teman, kelola pertemanan, dan bangun
+                        shared streak.
+                    </small>
+
+                    <span>Kelola teman →</span>
+                </a>
+
+            </div>
+
+        </dialog>
 
         <!-- TENTANG -->
         <section class="section quiet" id="tentang">
@@ -1151,6 +1323,24 @@
         </div>
 
     </footer>
+
+    <script>
+        const communityTrigger =
+            document.getElementById('communityTrigger');
+
+        const communityDialog =
+            document.getElementById('communityDialog');
+
+        communityTrigger.addEventListener('click', () => {
+            communityDialog.showModal();
+        });
+
+        communityDialog.addEventListener('click', (event) => {
+            if (event.target === communityDialog) {
+                communityDialog.close();
+            }
+        });
+    </script>
 
 </body>
 

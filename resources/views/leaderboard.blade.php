@@ -363,9 +363,15 @@
             <span>SholatYuk</span>
         </a>
 
-        <a href="{{ url('/') }}" class="back-link">
-            ← Kembali ke beranda
-        </a>
+        <div style="display: flex; align-items: center; gap: 24px;">
+            <a href="{{ route('teman.index') }}" class="back-link">
+                Teman
+            </a>
+
+            <a href="{{ route('home') }}" class="back-link">
+                ← Kembali ke beranda
+            </a>
+        </div>
     </header>
 
     <main class="wrap">
@@ -383,44 +389,64 @@
             </p>
         </section>
 
+
         <!-- FILTER -->
         <nav class="period">
-            <a href="#" class="active">Minggu ini</a>
-            <a href="#">Bulan ini</a>
-            <a href="#">Keseluruhan</a>
+            <a href="{{ route('leaderboard', ['periode' => 'mingguan']) }}"
+                class="{{ $periode === 'mingguan' ? 'active' : '' }}">
+                Minggu ini
+            </a>
+
+            <a href="{{ route('leaderboard', ['periode' => 'bulanan']) }}"
+                class="{{ $periode === 'bulanan' ? 'active' : '' }}">
+                Bulan ini
+            </a>
+
+            <a href="{{ route('leaderboard', ['periode' => 'keseluruhan']) }}"
+                class="{{ $periode === 'keseluruhan' ? 'active' : '' }}">
+                Keseluruhan
+            </a>
         </nav>
 
         <p class="leaderboard-note">
-            Peringkat ditampilkan di antara teman dengan gender yang sama.
-            Data yang ditampilkan merupakan simulasi.
+            Peringkat ditampilkan di antara pengguna dengan gender yang sama.
+            Poin dihitung berdasarkan catatan ibadah yang telah selesai.
         </p>
+
+
 
         <!-- PODIUM -->
         <section class="podium">
 
-            <article class="podium-card">
-                <div class="medal">🥈</div>
-                <div class="avatar">NA</div>
-                <h3>Nur Aisyah</h3>
-                <div class="points">860 poin</div>
-                <small>🔥 12 hari streak</small>
-            </article>
+            @php
+                $podium = $peringkat->take(3);
 
-            <article class="podium-card first">
-                <div class="medal">🥇</div>
-                <div class="avatar">MR</div>
-                <h3>Muhammad Rizki</h3>
-                <div class="points">980 poin</div>
-                <small>🔥 18 hari streak</small>
-            </article>
+                if ($podium->count() === 3) {
+                    $podium = collect([$podium[1], $podium[0], $podium[2]]);
+                }
+            @endphp
 
-            <article class="podium-card">
-                <div class="medal">🥉</div>
-                <div class="avatar">FA</div>
-                <h3>Fajar Ahmad</h3>
-                <div class="points">790 poin</div>
-                <small>🔥 9 hari streak</small>
-            </article>
+            @foreach ($podium as $peserta)
+                <article class="podium-card {{ $peserta->rank === 1 ? 'first' : '' }}">
+
+                    <div class="medal">
+                        {{ [1 => '🥇', 2 => '🥈', 3 => '🥉'][$peserta->rank] }}
+                    </div>
+
+                    <div class="avatar">
+                        {{ $peserta->inisial }}
+                    </div>
+
+                    <h3>{{ $peserta->name }}</h3>
+
+                    <div class="points">
+                        {{ number_format($peserta->total_poin) }} poin
+                    </div>
+
+                    <small>🔥 {{ $peserta->streak }} hari streak</small>
+
+                </article>
+            @endforeach
 
         </section>
 
@@ -429,55 +455,60 @@
 
             <div class="section-title">
                 <h2>Peringkat komunitas</h2>
-                <span>Daftar pengguna</span>
+                <span>{{ $peringkat->count() }} pengguna</span>
             </div>
 
             <div class="ranking-list">
 
-                @php
-                    $users = [
-                        ['rank' => 4, 'name' => 'Maura Artika', 'initial' => 'MA', 'points' => 740, 'streak' => 8],
-                        ['rank' => 5, 'name' => 'Maritza Dara', 'initial' => 'MR', 'points' => 680, 'streak' => 7],
-                        [
-                            'rank' => 6,
-                            'name' => 'Athilah Syahshiyah',
-                            'initial' => 'AS',
-                            'points' => 620,
-                            'streak' => 6,
-                        ],
-                        ['rank' => 7, 'name' => 'Milawati', 'initial' => 'M', 'points' => 570, 'streak' => 5],
-                        ['rank' => 8, 'name' => 'Kamu', 'initial' => 'K', 'points' => 520, 'streak' => 4],
-                    ];
-                @endphp
-
-                @foreach ($users as $user)
-                    <article class="ranking-item {{ $user['name'] === 'Kamu' ? 'me' : '' }}">
+                @forelse ($peringkat->skip(3) as $peserta)
+                    <article class="ranking-item {{ $peserta->is_me ? 'me' : '' }}">
 
                         <div class="rank-number">
-                            {{ $user['rank'] }}
+                            {{ $peserta->rank }}
                         </div>
 
                         <div class="rank-avatar">
-                            {{ $user['initial'] }}
+                            {{ $peserta->inisial }}
                         </div>
 
                         <div class="rank-info">
-                            <strong>{{ $user['name'] }}</strong>
-                            <small>🔥 {{ $user['streak'] }} hari streak</small>
+                            <strong>
+                                {{ $peserta->name }}
+
+                                @if ($peserta->is_me)
+                                    (Kamu)
+                                @endif
+                            </strong>
+
+                            <small>
+                                🔥 {{ $peserta->streak }} hari streak
+                            </small>
                         </div>
 
                         <div class="rank-points">
-                            {{ $user['points'] }} poin
-                            <small>Minggu ini</small>
+                            {{ number_format($peserta->total_poin) }} poin
+
+                            <small>
+                                {{ ucfirst($periode) }}
+                            </small>
                         </div>
 
                     </article>
-                @endforeach
+
+                @empty
+
+                    @if ($peringkat->count() <= 3)
+                        <p class="leaderboard-note">
+                            Semua peserta sudah ditampilkan di podium.
+                        </p>
+                    @endif
+                @endforelse
 
             </div>
-        </section>
 
+        </section>
     </main>
+
 
     <footer>
         <div class="wrap">
