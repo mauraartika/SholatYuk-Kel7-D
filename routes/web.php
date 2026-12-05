@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\StatistikController;
 use App\Http\Controllers\LeaderboardController;
 use App\Http\Controllers\SharedStreakController;
 use App\Services\StreakService;
@@ -135,4 +136,12 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/streak', function () {
         return view('streak');
     })->name('streak.index');
+
+    // Statistik dan Progres Ibadah
+    Route::get('/api/statistik-ibadah', [StatistikController::class, 'index'])
+        ->name('api.statistik-ibadah');
+
+    Route::get('/statistik-progres', function () {
+        return view('statistik-progres');
+    })->name('statistik-progres');
 });

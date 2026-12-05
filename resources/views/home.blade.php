@@ -1102,14 +1102,16 @@
                         </article>
                     </a>
 
-                    <article class="feature">
-                        <div class="feature-icon">▥</div>
-                        <h3>Statistik & progres</h3>
-                        <p>
-                            Pantau riwayat dan perkembangan ibadah
-                            melalui ringkasan yang mudah dipahami.
-                        </p>
-                    </article>
+                    <a href="{{ route('statistik-progres') }}" class="feature-link">
+                        <article class="feature">
+                            <div class="feature-icon">▥</div>
+                            <h3>Statistik & progres</h3>
+                            <p>
+                                Pantau riwayat dan perkembangan ibadah
+                                melalui ringkasan yang mudah dipahami.
+                            </p>
+                        </article>
+                    </a>
 
                     <button type="button" class="feature community-trigger" id="communityTrigger"
                         aria-haspopup="dialog" aria-controls="communityDialog">
