@@ -53,7 +53,7 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/pelacakan-ibadah', function () {
         return view('pelacakanibadah');
-    });
+    })->name('pelacakan-ibadah');
 
     Route::get('/pengaturan-notifikasi', function () {
         return view('notifikasi-audio');
@@ -65,7 +65,7 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('/sholat-sunnah', function () {
         return view('sholatsunnah');
-    });
+    })->name('sholat-sunnah');
 
     // Pelacakan ibadah
     Route::get('/api/ibadah', [IbadahController::class, 'index']);

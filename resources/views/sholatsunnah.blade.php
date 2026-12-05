@@ -290,7 +290,7 @@
 
 <body>
     <nav>
-        <div class="logo">SholatYuk.</div>
+        <a href="{{ route('home') }}" class="logo">SholatYuk.</a>
         <a href="{{ url('/pelacakan-ibadah') }}">← Kembali ke Dashboard</a>
     </nav>
 

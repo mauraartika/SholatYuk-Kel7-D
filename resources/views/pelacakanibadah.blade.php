@@ -256,8 +256,8 @@
 
 <body>
     <nav>
-        <div class="logo">SholatYuk.</div>
-        <a href="{{ url('/home') }}">← Kembali ke Home</a>
+        <a href="{{ route('home') }}" class="logo">SholatYuk.</a>
+        <a href="{{ route('home') }}">← Kembali ke Home</a>
     </nav>
 
     <main class="container">
@@ -343,7 +343,7 @@
                 <h2>Progress Sholat Sunnah</h2>
                 <p>Lihat dan catat berbagai sholat sunnah yang telah kamu kerjakan.</p>
             </div>
-            <a href="{{ url('/sholat-sunnah') }}">Lihat Catatan →</a>
+            <a href="{{ route('sholat-sunnah') }}">Lihat Catatan →</a>
         </section>
     </main>
 
