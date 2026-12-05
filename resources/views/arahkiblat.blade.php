@@ -357,15 +357,15 @@
 <body>
 
 <nav class="navbar">
-    <a href="{{ url('/') }}" class="brand">Sholat<span>Yuk.</span></a>
+    <a href="{{ route('home') }}" class="brand">Sholat<span>Yuk.</span></a>
 
     <div class="nav-links">
-        <a href="{{ url('/') }}">Beranda</a>
-        <a href="{{ url('/masjid-terdekat') }}">Masjid Terdekat</a>
-        <a href="#" class="active">Arah Kiblat</a>
+        <a href="{{ route('home') }}">Beranda</a>
+        <a href="{{ route('masjid-terdekat') }}">Masjid Terdekat</a>
+        <a href="{{ route('arah-kiblat') }}" class="active">Arah Kiblat</a>
     </div>
 
-    <a href="{{ url('/') }}" class="back-link">← Kembali</a>
+    <a href="{{ route('home') }}" class="back-link">← Kembali</a>
 </nav>
 
 <main class="container">
