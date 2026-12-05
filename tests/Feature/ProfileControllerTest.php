@@ -122,4 +122,56 @@ class ProfileControllerTest extends TestCase
             'tanggal_selesai' => now()->toDateString(),
         ]);
     }
+
+    public function test_activating_dnd_disables_all_notifications(): void
+    {
+        $user = User::factory()->create([
+            'gender' => 'L',
+            'dnd' => false,
+            'notif_adzan_aktif' => true,
+            'notif_dalil_aktif' => true,
+        ]);
+
+        $response = $this->actingAs($user)
+            ->put('/profile/update-preferences', [
+                'dnd' => true,
+                'notif_adzan_aktif' => true,
+                'notif_dalil_aktif' => true,
+            ]);
+
+        $response->assertRedirect();
+
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'dnd' => true,
+            'notif_adzan_aktif' => false,
+            'notif_dalil_aktif' => false,
+        ]);
+    }
+
+    public function test_notifications_follow_user_preferences_when_dnd_is_disabled(): void
+    {
+        $user = User::factory()->create([
+            'gender' => 'L',
+            'dnd' => true,
+            'notif_adzan_aktif' => false,
+            'notif_dalil_aktif' => false,
+        ]);
+
+        $response = $this->actingAs($user)
+            ->put('/profile/update-preferences', [
+                'dnd' => false,
+                'notif_adzan_aktif' => true,
+                'notif_dalil_aktif' => false,
+            ]);
+
+        $response->assertRedirect();
+
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'dnd' => false,
+            'notif_adzan_aktif' => true,
+            'notif_dalil_aktif' => false,
+        ]);
+    }
 }

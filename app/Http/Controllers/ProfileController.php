@@ -62,7 +62,6 @@ class ProfileController extends Controller
                         $periodeAktif->update([
                             'tanggal_selesai' => $tanggalHariIni,
                         ]);
-
                     } else {
 
                         // Fallback untuk data lama yang belum memiliki
@@ -82,8 +81,12 @@ class ProfileController extends Controller
             // Pengaturan DND.
             $user->dnd = $request->boolean('dnd');
 
-            // Saat DND aktif, pertahankan preferensi notifikasi sebelumnya.
-            if (!$user->dnd) {
+            // Jika DND aktif, semua notifikasi dinonaktifkan.
+            if ($user->dnd) {
+                $user->notif_adzan_aktif = false;
+                $user->notif_dalil_aktif = false;
+            } else {
+                // Jika DND tidak aktif, ikuti preferensi pengguna.
                 $user->notif_adzan_aktif =
                     $request->boolean('notif_adzan_aktif');
 
