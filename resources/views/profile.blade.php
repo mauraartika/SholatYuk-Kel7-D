@@ -175,6 +175,27 @@
                     </form>
 
                 </div>
+                <!-- Kartu Sinkronisasi Kontak (UC-03) -->
+                <div
+                    class="mt-6 bg-white p-8 rounded-3xl shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] border border-gray-100 flex items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-lg font-bold text-[#1a3023]">Sambungkan dengan Kontak</h3>
+                            <span
+                                class="px-2.5 py-0.5 rounded-full text-xs font-medium {{ Auth::user()->sync_kontak ? 'bg-green-50 text-[#2a4d38] border border-green-200' : 'bg-gray-100 text-gray-500' }}">
+                                {{ Auth::user()->sync_kontak ? 'Aktif (Allow)' : 'Nonaktif' }}
+                            </span>
+                        </div>
+                        <p class="text-sm text-gray-500 mt-1">
+                            Temukan teman sesama gender dari daftar kontak perangkatmu secara otomatis.
+                        </p>
+                    </div>
+
+                    <a href="{{ route('profile.contact') }}"
+                        class="shrink-0 bg-[#f7f8f4] hover:bg-[#2a4d38] text-[#2a4d38] hover:text-white border border-[#2a4d38]/20 px-5 py-2.5 rounded-full text-sm font-medium transition-colors">
+                        Atur Kontak →
+                    </a>
+                </div>
             </div>
         </div>
     </main>

@@ -20,6 +20,8 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
+        'no_hp',
+        'sync_kontak',
         'password',
         'gender',
         'tanggal_lahir',
@@ -43,6 +45,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'sync_kontak' => 'boolean',
             'mode_libur' => 'boolean',
             'dnd' => 'boolean',
             'notif_adzan_aktif' => 'boolean',

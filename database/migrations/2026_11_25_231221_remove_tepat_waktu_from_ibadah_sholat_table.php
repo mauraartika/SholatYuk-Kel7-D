@@ -8,15 +8,19 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('ibadah_sholat', function (Blueprint $table) {
-            $table->dropColumn('tepat_waktu');
-        });
+        if (Schema::hasColumn('ibadah_sholat', 'tepat_waktu')) {
+            Schema::table('ibadah_sholat', function (Blueprint $table) {
+                $table->dropColumn('tepat_waktu');
+            });
+        }
     }
 
     public function down(): void
     {
-        Schema::table('ibadah_sholat', function (Blueprint $table) {
-            $table->boolean('tepat_waktu')->nullable();
-        });
+        if (!Schema::hasColumn('ibadah_sholat', 'tepat_waktu')) {
+            Schema::table('ibadah_sholat', function (Blueprint $table) {
+                $table->boolean('tepat_waktu')->default(false);
+            });
+        }
     }
 };

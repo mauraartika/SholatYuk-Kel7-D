@@ -40,6 +40,8 @@ Route::get('/home', function () {
 Route::middleware(['auth'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
     Route::put('/profile/update-preferences', [ProfileController::class, 'updatePreferences']);
+    Route::get('/profile/contact', [ProfileController::class, 'contactSettings'])->name('profile.contact');
+    Route::post('/profile/contact', [ProfileController::class, 'syncContacts'])->name('profile.contact.sync');
 
     Route::get('/api/notifikasi/preferences', function () {
         $user = auth()->user();
@@ -144,4 +146,6 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/statistik-progres', function () {
         return view('statistik-progres');
     })->name('statistik-progres');
+
+
 });
