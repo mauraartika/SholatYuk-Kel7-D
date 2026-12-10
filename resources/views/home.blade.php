@@ -1049,8 +1049,9 @@
                         dan berbagai utilitas ibadah dalam pengalaman
                         yang sederhana.
                     </p>
-
                 </div>
+
+                @include('dashboardibadah')
 
                 <div class="features">
 
