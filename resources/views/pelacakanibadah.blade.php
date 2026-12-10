@@ -192,15 +192,15 @@
 
         .toast {
             position: fixed;
-            bottom: 25px;
+            top: 50%;
             left: 50%;
-            transform: translate(-50%, 20px);
+            transform: translate(-50%, -40%);
             background: #214633;
             color: white;
-            padding: 14px 20px;
-            border-radius: 10px;
-            font-size: 14px;
-            box-shadow: 0 8px 25px #0002;
+            padding: 20px 28px;
+            border-radius: 16px;
+            font-size: 15px;
+            box-shadow: 0 20px 60px #0004;
             opacity: 0;
             pointer-events: none;
             transition: .25s ease;
@@ -212,7 +212,7 @@
 
         .toast.show {
             opacity: 1;
-            transform: translate(-50%, 0);
+            transform: translate(-50%, -50%);
         }
 
         @media (max-width: 768px) {
