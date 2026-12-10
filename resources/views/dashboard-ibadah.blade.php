@@ -288,7 +288,7 @@
                     const d = new Date();
                     const r = await fetch(
                         `https://api.aladhan.com/v1/timings/${dua(d.getDate())}-${dua(d.getMonth() + 1)}-${d.getFullYear()}?latitude=${lat}&longitude=${lon}&method=20`
-                        );
+                    );
                     const t = (await r.json()).data.timings;
                     jadwal = tombol.map(b => {
                         const jam = t[b.dataset.api].slice(0, 5);
