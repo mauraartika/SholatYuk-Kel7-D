@@ -24,27 +24,6 @@
             font-family: "DM Sans", Arial, sans-serif;
         }
 
-        nav {
-            padding: 22px 8%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: white;
-            border-bottom: 1px solid #e4e7df;
-        }
-
-        .logo {
-            color: #315c46;
-            font-size: 22px;
-            font-weight: 700;
-        }
-
-        nav a {
-            color: #315c46;
-            text-decoration: none;
-            font-weight: 600;
-        }
-
         .container {
             max-width: 1000px;
             margin: 48px auto;
@@ -225,7 +204,7 @@
             opacity: 0;
             pointer-events: none;
             transition: .25s ease;
-            z-index: 10;
+            z-index: 200;
             text-align: center;
             width: max-content;
             max-width: calc(100% - 32px);
@@ -234,6 +213,16 @@
         .toast.show {
             opacity: 1;
             transform: translate(-50%, 0);
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding-bottom: 100px;
+            }
+
+            .toast {
+                bottom: 95px;
+            }
         }
 
         @media (max-width: 650px) {
@@ -255,10 +244,7 @@
 </head>
 
 <body>
-    <nav>
-        <a href="{{ route('home') }}" class="logo">SholatYuk.</a>
-        <a href="{{ route('home') }}">← Kembali ke Home</a>
-    </nav>
+    @include('partials.navbar')
 
     <main class="container">
         <span class="eyebrow">DASHBOARD IBADAH</span>
@@ -349,6 +335,8 @@
 
     <div class="toast" id="toast"></div>
 
+    @include('partials.bottomnav')
+
     <script>
         let toastTimer;
 
@@ -406,7 +394,6 @@
         }
 
         // Mengambil riwayat ibadah dari database
-
         async function loadTodayPrayers() {
             try {
                 const response = await fetch('/api/ibadah', {
@@ -480,7 +467,6 @@
                 showToast('Riwayat ibadah gagal dimuat.');
             }
         }
-
 
         // Menyimpan atau membatalkan catatan ibadah
         async function toggleWajib(button, nama) {

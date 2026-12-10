@@ -304,6 +304,8 @@
 
 <body>
 
+    @include('partials.navbar')
+
     <div class="container">
 
         <div class="header">
@@ -532,7 +534,7 @@
 
     </div>
 
-    @include('bottomnav')
+    @include('partials.bottomnav')
 
 </body>
 

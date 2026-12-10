@@ -48,40 +48,6 @@
             margin: auto;
         }
 
-        /* NAVBAR */
-        .topbar {
-            height: 78px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            border-bottom: 1px solid var(--line);
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-weight: 700;
-            font-size: 19px;
-        }
-
-        .brand-mark {
-            width: 34px;
-            height: 34px;
-            display: grid;
-            place-items: center;
-            border-radius: 11px;
-            background: var(--green);
-            color: white;
-            font-size: 19px;
-        }
-
-        .back-link {
-            color: var(--green);
-            font-size: 13px;
-            font-weight: 700;
-        }
-
         /* HEADER */
         .page-header {
             text-align: center;
@@ -314,7 +280,11 @@
             text-align: center;
         }
 
-
+        @media (max-width: 768px) {
+            body {
+                padding-bottom: 100px;
+            }
+        }
 
         @media (max-width: 600px) {
             .page-header {
@@ -356,23 +326,7 @@
 
 <body>
 
-    <!-- NAVBAR -->
-    <header class="wrap topbar">
-        <a href="{{ url('/') }}" class="brand">
-            <span class="brand-mark">☾</span>
-            <span>SholatYuk</span>
-        </a>
-
-        <div style="display: flex; align-items: center; gap: 24px;">
-            <a href="{{ route('teman.index') }}" class="back-link">
-                Teman
-            </a>
-
-            <a href="{{ route('home') }}" class="back-link">
-                ← Kembali ke beranda
-            </a>
-        </div>
-    </header>
+    @include('partials.navbar')
 
     <main class="wrap">
 
@@ -388,7 +342,6 @@
                 bersama komunitas SholatYuk.
             </p>
         </section>
-
 
         <!-- FILTER -->
         <nav class="period">
@@ -412,8 +365,6 @@
             Peringkat ditampilkan di antara pengguna dengan gender yang sama.
             Poin dihitung berdasarkan catatan ibadah yang telah selesai.
         </p>
-
-
 
         <!-- PODIUM -->
         <section class="podium">
@@ -509,12 +460,13 @@
         </section>
     </main>
 
-
     <footer>
         <div class="wrap">
             ☾ SholatYuk — Temani setiap langkah menuju ibadah yang lebih baik.
         </div>
     </footer>
+
+    @include('partials.bottomnav')
 
 </body>
 

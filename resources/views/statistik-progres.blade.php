@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,7 +9,9 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+        rel="stylesheet">
 
     <style>
         :root {
@@ -35,6 +38,13 @@
             background: var(--paper);
             color: var(--ink);
             font-family: var(--sans);
+            padding-bottom: 90px;
+        }
+
+        @media (min-width: 768px) {
+            body {
+                padding-bottom: 24px;
+            }
         }
 
         a {
@@ -47,38 +57,8 @@
             margin: auto;
         }
 
-        .topbar {
-            height: 82px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            border-bottom: 1px solid var(--line);
-        }
-
-        .brand {
-            color: var(--green);
-            font-size: 23px;
-            font-weight: 700;
-            letter-spacing: -1px;
-        }
-
-        .brand span {
-            color: var(--ink);
-        }
-
-        .back-link {
-            color: var(--muted);
-            font-size: 14px;
-            font-weight: 600;
-            transition: color .2s;
-        }
-
-        .back-link:hover {
-            color: var(--green);
-        }
-
         main {
-            padding: 46px 0 64px;
+            padding: 40px 0 64px;
         }
 
         .page-heading {
@@ -413,12 +393,8 @@
                 width: min(100% - 32px, 1080px);
             }
 
-            .topbar {
-                height: 70px;
-            }
-
             main {
-                padding-top: 32px;
+                padding-top: 28px;
             }
 
             .panel {
@@ -471,10 +447,7 @@
 </head>
 
 <body>
-    <header class="wrap topbar">
-        <a href="{{ route('home') }}" class="brand">Sholat<span>Yuk.</span></a>
-        <a href="{{ route('home') }}" class="back-link">← Kembali ke Beranda</a>
-    </header>
+    @include('partials.navbar')
 
     <main class="wrap">
         <section class="page-heading">
@@ -555,6 +528,8 @@
             </p>
         </section>
     </main>
+
+    @include('partials.bottomnav')
 
     <script>
         const STATISTICS_URL = @json(route('api.statistik-ibadah'));
@@ -716,4 +691,5 @@
         loadStatistics();
     </script>
 </body>
+
 </html>

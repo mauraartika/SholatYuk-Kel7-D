@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,10 +8,11 @@
 
     <title>Streak Pribadi - SholatYuk</title>
 
-    <!-- Typography: konsisten dengan Home dan Leaderboard -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+        rel="stylesheet">
 
     <style>
         :root {
@@ -34,11 +36,17 @@
         body {
             margin: 0;
             min-height: 100vh;
-            padding: 38px 22px 70px;
+            padding: 0 0 100px;
             background: var(--paper);
             color: var(--ink);
             font-family: var(--sans);
             -webkit-font-smoothing: antialiased;
+        }
+
+        @media (min-width: 768px) {
+            body {
+                padding-bottom: 70px;
+            }
         }
 
         a {
@@ -49,28 +57,9 @@
         .container {
             width: 100%;
             max-width: 760px;
-            margin: 0 auto;
+            margin: 36px auto 0;
+            padding: 0 22px;
         }
-
-        /* NAVIGATION */
-
-        .back {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 30px;
-            color: var(--green);
-            font-size: 13px;
-            font-weight: 600;
-            transition: .2s ease;
-        }
-
-        .back:hover {
-            color: var(--green-dark);
-            transform: translateX(-3px);
-        }
-
-        /* CARD */
 
         .card {
             background: var(--white);
@@ -80,8 +69,6 @@
             margin-bottom: 18px;
             box-shadow: 0 5px 18px rgba(24, 37, 30, .025);
         }
-
-        /* MAIN STREAK */
 
         .eyebrow {
             margin: 0 0 10px;
@@ -160,8 +147,6 @@
             background: #3b9b58;
         }
 
-        /* PROGRESS */
-
         .progress-heading {
             display: flex;
             justify-content: space-between;
@@ -211,7 +196,7 @@
             text-align: center;
         }
 
-        .step.active + .progress-label {
+        .step.active+.progress-label {
             color: var(--green);
             font-weight: 700;
         }
@@ -223,8 +208,6 @@
             line-height: 1.7;
         }
 
-        /* SECTION HEADINGS */
-
         h3 {
             margin: 0;
             color: var(--ink);
@@ -232,8 +215,6 @@
             font-size: 15px;
             font-weight: 700;
         }
-
-        /* STREAK DETAILS */
 
         .details {
             display: grid;
@@ -262,8 +243,6 @@
             font-size: 15px;
             font-weight: 700;
         }
-
-        /* ACTIVATION GUIDE */
 
         .guide-intro {
             margin: 9px 0 20px;
@@ -303,8 +282,6 @@
             font-weight: 700;
         }
 
-        /* BUTTON */
-
         .button {
             display: inline-flex;
             align-items: center;
@@ -327,21 +304,15 @@
             transform: translateY(-2px);
         }
 
-        .button:focus-visible,
-        .back:focus-visible {
+        .button:focus-visible {
             outline: 3px solid #9ab6a1;
             outline-offset: 4px;
         }
 
-        /* RESPONSIVE */
-
         @media (max-width: 600px) {
-            body {
-                padding: 25px 16px 45px;
-            }
-
-            .back {
-                margin-bottom: 23px;
+            .container {
+                margin-top: 24px;
+                padding: 0 16px;
             }
 
             .card {
@@ -378,198 +349,200 @@
 
 <body>
 
-<div class="container">
+    @include('partials.navbar')
 
-    <!-- NAVIGATION -->
-    <a href="/home" class="back">
-        ← Kembali ke Home
-    </a>
+    <div class="container">
 
-    <!-- MAIN STREAK CARD -->
-    <section class="card">
+        <!-- MAIN STREAK CARD -->
+        <section class="card">
 
-        <p class="eyebrow">SholatYuk · Sosial Gamifikasi</p>
+            <p class="eyebrow">SholatYuk · Sosial Gamifikasi</p>
 
-        <h1>Streak Pribadi</h1>
+            <h1>Streak Pribadi</h1>
 
-        <p class="description">
-            Bangun konsistensi ibadah dengan menyelesaikan lima sholat wajib
-            setiap hari selama tiga hari berturut-turut.
-        </p>
+            <p class="description">
+                Bangun konsistensi ibadah dengan menyelesaikan lima sholat wajib
+                setiap hari selama tiga hari berturut-turut.
+            </p>
 
-        <div class="streak-summary">
-            <div class="streak-number" id="jumlahHari">0</div>
-            <div class="streak-unit">Hari streak</div>
-        </div>
-
-        <span class="status" id="statusStreak" aria-live="polite">
-            Memuat status...
-        </span>
-
-        <div class="progress-heading">
-            <strong>Progres aktivasi</strong>
-            <span id="progresAngka">0 dari 3 hari</span>
-        </div>
-
-        <div class="progress" id="progress">
-
-            <div class="progress-item">
-                <div class="step"></div>
-                <span class="progress-label">Hari 1</span>
+            <div class="streak-summary">
+                <div class="streak-number" id="jumlahHari">0</div>
+                <div class="streak-unit">Hari streak</div>
             </div>
 
-            <div class="progress-item">
-                <div class="step"></div>
-                <span class="progress-label">Hari 2</span>
+            <span class="status" id="statusStreak" aria-live="polite">
+                Memuat status...
+            </span>
+
+            <div class="progress-heading">
+                <strong>Progres aktivasi</strong>
+                <span id="progresAngka">0 dari 3 hari</span>
             </div>
 
-            <div class="progress-item">
-                <div class="step"></div>
-                <span class="progress-label">Hari 3</span>
+            <div class="progress" id="progress">
+
+                <div class="progress-item">
+                    <div class="step"></div>
+                    <span class="progress-label">Hari 1</span>
+                </div>
+
+                <div class="progress-item">
+                    <div class="step"></div>
+                    <span class="progress-label">Hari 2</span>
+                </div>
+
+                <div class="progress-item">
+                    <div class="step"></div>
+                    <span class="progress-label">Hari 3</span>
+                </div>
+
             </div>
 
-        </div>
+            <p class="progress-message" id="pesanProgres" aria-live="polite">
+                Memuat progres...
+            </p>
 
-        <p class="progress-message" id="pesanProgres" aria-live="polite">
-            Memuat progres...
-        </p>
+        </section>
 
-    </section>
+        <!-- STREAK INFORMATION -->
+        <section class="card">
 
-    <!-- STREAK INFORMATION -->
-    <section class="card">
+            <h3>Informasi Streak</h3>
 
-        <h3>Informasi Streak</h3>
+            <div class="details">
 
-        <div class="details">
+                <div class="detail">
+                    <span>Tanggal mulai</span>
+                    <strong id="tanggalMulai">-</strong>
+                </div>
 
-            <div class="detail">
-                <span>Tanggal mulai</span>
-                <strong id="tanggalMulai">-</strong>
+                <div class="detail">
+                    <span>Terakhir aktif</span>
+                    <strong id="terakhirAktif">-</strong>
+                </div>
+
             </div>
 
-            <div class="detail">
-                <span>Terakhir aktif</span>
-                <strong id="terakhirAktif">-</strong>
-            </div>
+        </section>
 
-        </div>
+        <!-- ACTIVATION GUIDE -->
+        <section class="card">
 
-    </section>
+            <h3>Bagaimana cara mengaktifkan?</h3>
 
-    <!-- ACTIVATION GUIDE -->
-    <section class="card">
+            <p class="guide-intro">
+                Ikuti tiga langkah berikut untuk membangun kebiasaan
+                ibadah yang konsisten.
+            </p>
 
-        <h3>Bagaimana cara mengaktifkan?</h3>
+            <ol class="guide-list">
 
-        <p class="guide-intro">
-            Ikuti tiga langkah berikut untuk membangun kebiasaan
-            ibadah yang konsisten.
-        </p>
+                <li>
+                    <span class="guide-number">1</span>
+                    <span>
+                        Catat sholat Subuh, Dzuhur, Ashar, Maghrib, dan Isya.
+                    </span>
+                </li>
 
-        <ol class="guide-list">
+                <li>
+                    <span class="guide-number">2</span>
+                    <span>
+                        Selesaikan kelima sholat tersebut selama tiga hari
+                        berturut-turut.
+                    </span>
+                </li>
 
-            <li>
-                <span class="guide-number">1</span>
-                <span>
-                    Catat sholat Subuh, Dzuhur, Ashar, Maghrib, dan Isya.
-                </span>
-            </li>
+                <li>
+                    <span class="guide-number">3</span>
+                    <span>
+                        Setelah memenuhi syarat, streak pribadi akan aktif
+                        dengan nilai awal tiga hari.
+                    </span>
+                </li>
 
-            <li>
-                <span class="guide-number">2</span>
-                <span>
-                    Selesaikan kelima sholat tersebut selama tiga hari
-                    berturut-turut.
-                </span>
-            </li>
+            </ol>
 
-            <li>
-                <span class="guide-number">3</span>
-                <span>
-                    Setelah memenuhi syarat, streak pribadi akan aktif
-                    dengan nilai awal tiga hari.
-                </span>
-            </li>
+            <a href="/pelacakan-ibadah" class="button">
+                Buka Catatan Ibadah
+                <span>→</span>
+            </a>
 
-        </ol>
+        </section>
 
-        <a href="/pelacakan-ibadah" class="button">
-            Buka Catatan Ibadah
-            <span>→</span>
-        </a>
+    </div>
 
-    </section>
+    @include('partials.bottomnav')
 
-</div>
+    <script>
+        async function loadStreak() {
+            try {
+                const response = await fetch('/api/streak', {
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
 
-<script>
-async function loadStreak() {
-    try {
-        const response = await fetch('/api/streak', {
-            headers: { 'Accept': 'application/json' }
-        });
+                if (!response.ok) {
+                    throw new Error('Gagal mengambil data streak.');
+                }
 
-        if (!response.ok) {
-            throw new Error('Gagal mengambil data streak.');
+                const data = await response.json();
+
+                document.getElementById('jumlahHari').textContent =
+                    data.jumlah_hari ?? 0;
+
+                const statusStreak =
+                    document.getElementById('statusStreak');
+
+                statusStreak.textContent =
+                    data.aktif ? 'Streak aktif' : 'Belum aktif';
+
+                statusStreak.classList.toggle(
+                    'is-active',
+                    Boolean(data.aktif)
+                );
+
+                document.getElementById('tanggalMulai').textContent =
+                    data.tanggal_mulai ?? '-';
+
+                document.getElementById('terakhirAktif').textContent =
+                    data.tgl_terakhir_aktif ?? '-';
+
+                const progres = Number(data.progres_aktivasi ?? 0);
+                const progresAman = Math.max(0, Math.min(3, progres));
+
+                const steps = document.querySelectorAll('.step');
+
+                steps.forEach((step, index) => {
+                    step.classList.toggle('active', index < progresAman);
+                });
+
+                document.getElementById('progresAngka').textContent =
+                    `${progresAman} dari 3 hari`;
+
+                document.getElementById('pesanProgres').textContent =
+                    data.aktif ?
+                    'Pertahankan konsistensi ibadahmu!' :
+                    `Progres aktivasi: ${progresAman} dari 3 hari berturut-turut.`;
+
+            } catch (error) {
+                console.error(error);
+
+                const statusStreak =
+                    document.getElementById('statusStreak');
+
+                statusStreak.textContent = 'Gagal memuat data';
+                statusStreak.classList.remove('is-active');
+
+                document.getElementById('pesanProgres').textContent =
+                    'Silakan muat ulang halaman.';
+
+            }
         }
 
-        const data = await response.json();
-
-        document.getElementById('jumlahHari').textContent =
-            data.jumlah_hari ?? 0;
-
-        const statusStreak =
-            document.getElementById('statusStreak');
-
-        statusStreak.textContent =
-            data.aktif ? 'Streak aktif' : 'Belum aktif';
-
-        statusStreak.classList.toggle(
-            'is-active',
-            Boolean(data.aktif)
-        );
-
-        document.getElementById('tanggalMulai').textContent =
-            data.tanggal_mulai ?? '-';
-
-        document.getElementById('terakhirAktif').textContent =
-            data.tgl_terakhir_aktif ?? '-';
-
-        const progres = Number(data.progres_aktivasi ?? 0);
-        const progresAman = Math.max(0, Math.min(3, progres));
-
-        const steps = document.querySelectorAll('.step');
-
-        steps.forEach((step, index) => {
-            step.classList.toggle('active', index < progresAman);
-        });
-
-        document.getElementById('progresAngka').textContent =
-            `${progresAman} dari 3 hari`;
-
-        document.getElementById('pesanProgres').textContent =
-            data.aktif
-                ? 'Pertahankan konsistensi ibadahmu!'
-                : `Progres aktivasi: ${progresAman} dari 3 hari berturut-turut.`;
-
-    } catch (error) {
-        console.error(error);
-
-        const statusStreak =
-            document.getElementById('statusStreak');
-
-        statusStreak.textContent = 'Gagal memuat data';
-        statusStreak.classList.remove('is-active');
-
-        document.getElementById('pesanProgres').textContent =
-            'Silakan muat ulang halaman.';
-
-    }
-}
-
-loadStreak();
-</script>
+        loadStreak();
+    </script>
 
 </body>
+
 </html>

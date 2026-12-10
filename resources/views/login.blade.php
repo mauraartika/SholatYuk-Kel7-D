@@ -39,7 +39,6 @@
             <h2 class="text-3xl font-serif-custom text-[#1a3023] mb-2">Selamat Datang</h2>
             <p class="text-gray-500 text-sm mb-8">Masuk untuk melanjutkan ibadah harianmu.</p>
 
-
             <form action="/" method="POST">
                 @csrf
 
@@ -56,7 +55,6 @@
                 @endif
 
                 <div class="mb-5">
-
                     <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
                     <input type="email" name="email" id="email" required
                         class="block w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#2a4d38] focus:border-transparent transition-all">
@@ -74,16 +72,14 @@
                             class="h-4 w-4 text-[#2a4d38] focus:ring-[#2a4d38] border-gray-300 rounded">
                         <label for="remember" class="ml-2 block text-sm text-gray-600">Ingat saya</label>
                     </div>
-
-
-                    <button type="submit"
-                        class="w-full bg-[#2a4d38] text-white font-medium py-3 px-4 rounded-full hover:bg-[#1f3a2a] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#2a4d38] transition-colors">
-                        Masuk
-                    </button>
                 </div>
+
+                <button type="submit"
+                    class="w-full bg-[#2a4d38] text-white font-medium py-3 px-4 rounded-full hover:bg-[#1f3a2a] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#2a4d38] transition-colors">
+                    Masuk
+                </button>
             </form>
         </div>
-
 
         <p class="mt-6 text-center text-sm text-gray-600">
             Don't have an account?

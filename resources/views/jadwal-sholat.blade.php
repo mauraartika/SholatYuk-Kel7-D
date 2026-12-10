@@ -49,38 +49,6 @@
             margin: auto;
         }
 
-        .topbar {
-            height: 82px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            border-bottom: 1px solid var(--line);
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-weight: 700;
-            font-size: 20px;
-        }
-
-        .brand-mark {
-            width: 34px;
-            height: 34px;
-            border-radius: 12px;
-            display: grid;
-            place-items: center;
-            color: white;
-            background: var(--green);
-        }
-
-        .back-link {
-            color: var(--green);
-            font-size: 13px;
-            font-weight: 700;
-        }
-
         main {
             padding: 55px 0 80px;
         }
@@ -210,11 +178,13 @@
             line-height: 1.7;
         }
 
-        @media (max-width: 520px) {
-            .topbar {
-                height: 70px;
+        @media (max-width: 768px) {
+            body {
+                padding-bottom: 100px;
             }
+        }
 
+        @media (max-width: 520px) {
             main {
                 padding-top: 40px;
             }
@@ -229,16 +199,7 @@
 
 <body>
 
-    <header class="wrap topbar">
-        <a class="brand" href="{{ route('home') }}">
-            <span class="brand-mark">☾</span>
-            <span>SholatYuk</span>
-        </a>
-
-        <a href="{{ route('home') }}" class="back-link">
-            ← Kembali
-        </a>
-    </header>
+    @include('partials.navbar')
 
     <main class="wrap">
 
@@ -298,6 +259,8 @@
         </p>
 
     </main>
+
+    @include('partials.bottomnav')
 
     @vite('resources/js/app.js')
 

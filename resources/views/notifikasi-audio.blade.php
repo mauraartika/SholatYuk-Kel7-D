@@ -44,48 +44,6 @@
             font-family: inherit;
         }
 
-        /* NAVBAR */
-        .navbar {
-            height: 76px;
-            padding: 0 7%;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: white;
-            border-bottom: 1px solid var(--line);
-        }
-
-        .brand {
-            font-size: 23px;
-            font-weight: 800;
-            color: var(--green);
-        }
-
-        .brand span {
-            color: var(--gold);
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 30px;
-            font-size: 14px;
-            font-weight: 600;
-            color: #66736a;
-        }
-
-        .nav-links a:hover,
-        .nav-links .active {
-            color: var(--green);
-        }
-
-        .back-link {
-            padding: 10px 17px;
-            border: 1px solid var(--line);
-            border-radius: 30px;
-            font-size: 13px;
-            font-weight: 700;
-        }
-
         /* LAYOUT */
         .container {
             max-width: 620px;
@@ -242,52 +200,6 @@
 
         .switch input:checked+.slider::before {
             transform: translateX(20px);
-        }
-
-        /* BOTTOM NAV */
-        .bottom-nav {
-            position: fixed;
-            bottom: 18px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: min(380px, calc(100% - 32px));
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-            padding: 12px 14px;
-            background: rgba(255, 255, 255, .95);
-            backdrop-filter: blur(8px);
-            border: 1.5px solid #cfdccf;
-            border-radius: 40px;
-            box-shadow: 0 12px 35px rgba(30, 50, 38, .12);
-            z-index: 50;
-        }
-
-        .bottom-nav a {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 3px;
-            color: #8fa596;
-            font-size: 10px;
-            font-weight: 700;
-            padding: 6px 14px;
-            border-radius: 20px;
-            transition: .2s;
-        }
-
-        .bottom-nav a svg {
-            width: 24px;
-            height: 24px;
-        }
-
-        .bottom-nav a:hover {
-            color: var(--green);
-        }
-
-        .bottom-nav a.active {
-            color: var(--green);
-            background: var(--mint);
         }
 
         /* ADZAN MODAL */
@@ -776,15 +688,13 @@
             font-size: 12px;
         }
 
+        @media (max-width: 768px) {
+            body {
+                padding-bottom: 100px;
+            }
+        }
+
         @media (max-width: 650px) {
-            .navbar {
-                padding: 0 20px;
-            }
-
-            .nav-links {
-                display: none;
-            }
-
             .container {
                 padding: 35px 15px 130px;
             }
@@ -794,18 +704,7 @@
 
 <body>
 
-    <nav class="navbar">
-        <a href="{{ url('/') }}" class="brand">Sholat<span>Yuk.</span></a>
-
-        {{-- <div class="nav-links">
-        <a href="{{ url('/') }}">Beranda</a>
-        <a href="{{ url('/masjid-terdekat') }}">Masjid Terdekat</a>
-        <a href="{{ url('/arah-kiblat') }}">Arah Kiblat</a>
-        <a href="#" class="active">Profil</a>
-    </div> --}}
-
-        <a href="{{ url('/') }}" class="back-link">← Kembali</a>
-    </nav>
+    @include('partials.navbar')
 
     <main class="container">
 
@@ -858,26 +757,6 @@
     <footer class="footer">
         © {{ date('Y') }} SholatYuk — Temani perjalanan ibadahmu.
     </footer>
-
-    <!-- BOTTOM NAV -->
-    {{-- <nav class="bottom-nav" aria-label="Navigasi bawah">
-    <a href="{{ url('/') }}">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
-        Beranda
-    </a>
-    <a href="{{ url('/masjid-terdekat') }}">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 4-6 2v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>
-        Masjid
-    </a>
-    <a href="#" data-soon="Komunitas">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.8 0 5 1.8 5 4.5"/></svg>
-        Komunitas
-    </a>
-    <a href="#" class="active">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3.5"/><path d="M5.5 19c1.5-3 4-4 6.5-4s5 1 6.5 4"/></svg>
-        Profil
-    </a>
-</nav> --}}
 
     <!-- MODAL PILIHAN ADZAN -->
     <div class="overlay" id="adzanOverlay" aria-hidden="true">
@@ -955,6 +834,8 @@
             </div>
         </div>
     </div>
+
+    @include('partials.bottomnav')
 
     <script>
         /* ====== DATA SUARA ADZAN ======*/
@@ -1411,7 +1292,6 @@
 
             labelEl.textContent = found ? found.name : 'Adzan Default';
         }
-
 
         /* ====== UPLOAD AUDIO ADZAN ====== */
 

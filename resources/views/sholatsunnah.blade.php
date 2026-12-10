@@ -22,32 +22,18 @@
             background: #f7f7f2;
             color: #18251e;
             font-family: "DM Sans", Arial, sans-serif;
+            padding-bottom: 100px;
         }
 
-        nav {
-            padding: 22px 8%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: white;
-            border-bottom: 1px solid #e4e7df;
-        }
-
-        .logo {
-            color: #315c46;
-            font-size: 22px;
-            font-weight: 700;
-        }
-
-        nav a {
-            color: #315c46;
-            text-decoration: none;
-            font-weight: 600;
+        @media (min-width: 768px) {
+            body {
+                padding-bottom: 48px;
+            }
         }
 
         .container {
             max-width: 950px;
-            margin: 50px auto;
+            margin: 40px auto 50px;
             padding: 0 24px;
         }
 
@@ -261,7 +247,7 @@
             opacity: 0;
             pointer-events: none;
             transition: .25s ease;
-            z-index: 10;
+            z-index: 40;
             text-align: center;
             width: max-content;
             max-width: calc(100% - 32px);
@@ -284,15 +270,16 @@
             .section-heading {
                 align-items: flex-start;
             }
+
+            .toast {
+                bottom: 84px;
+            }
         }
     </style>
 </head>
 
 <body>
-    <nav>
-        <a href="{{ route('home') }}" class="logo">SholatYuk.</a>
-        <a href="{{ url('/pelacakan-ibadah') }}">← Kembali ke Dashboard</a>
-    </nav>
+    @include('partials.navbar')
 
     <main class="container">
         <span class="eyebrow">CATATAN IBADAH</span>
@@ -377,6 +364,8 @@
 
     <div class="toast" id="toast"></div>
 
+    @include('partials.bottomnav')
+
     <script>
         let toastTimer;
         let customPrayers = [];
@@ -443,8 +432,6 @@
                 total + ' jenis sholat sunnah telah dicatat';
         }
 
-        // Memuat catatan sholat sunnah dari PostgreSQL
-
         async function loadSavedPrayers() {
             try {
                 const [ibadahResponse, jenisResponse] = await Promise.all([
@@ -468,8 +455,6 @@
                 }
 
                 const tanggalHariIni = getTanggalHariIni();
-
-                // Memuat empat sholat sunnah bawaan
                 const completed = [];
 
                 document.querySelectorAll('#dailyList .prayer').forEach(item => {
@@ -494,12 +479,10 @@
 
                 savePrayers(completed);
 
-                // Memuat jenis sholat sunnah khusus dari PostgreSQL
                 customPrayers = jenisResult.data.filter(item =>
                     item.user_id !== null
                 );
 
-                // Memuat status penyelesaian sholat khusus hari ini
                 customCompletedIds = new Set(
                     ibadahResult.data
                     .filter(item =>
@@ -517,8 +500,6 @@
                 showToast('Gagal memuat catatan sholat sunnah.');
             }
         }
-
-        // Menandai atau membatalkan sholat sunnah bawaan
 
         async function togglePrayer(button, prayerIdentifier) {
             const isCustom = typeof prayerIdentifier === 'number';
@@ -606,7 +587,6 @@
             }
         }
 
-        // Form tambah sholat sunnah khusus
         function showAddForm() {
             document.getElementById('addForm').classList.add('show');
             document.getElementById('prayerName').focus();
@@ -737,8 +717,6 @@
             });
         }
 
-        // Menghapus sholat sunnah khusus dari localStorage
-
         async function deletePrayer(id) {
             const prayer = customPrayers.find(item => Number(item.id) === id);
 
@@ -784,7 +762,6 @@
             }
         }
 
-        // Inisialisasi halaman
         loadSavedPrayers();
     </script>
 </body>

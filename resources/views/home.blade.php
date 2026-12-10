@@ -55,47 +55,6 @@
             margin: auto;
         }
 
-        /* NAVBAR */
-        .topbar {
-            height: 82px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            border-bottom: 1px solid rgba(24, 37, 30, .08);
-        }
-
-        .brand {
-            display: inline-flex;
-            align-items: center;
-            gap: 11px;
-            font-weight: 700;
-            font-size: 20px;
-        }
-
-        .brand-mark {
-            width: 34px;
-            height: 34px;
-            border-radius: 12px;
-            display: grid;
-            place-items: center;
-            color: white;
-            background: var(--green);
-            font-size: 19px;
-        }
-
-        .nav {
-            display: flex;
-            align-items: center;
-            gap: 32px;
-            color: #4d5b52;
-            font-size: 13px;
-        }
-
-        .nav a:hover {
-            color: var(--green);
-        }
-
-        .nav-cta,
         .button {
             display: inline-flex;
             align-items: center;
@@ -110,7 +69,6 @@
             transition: .2s ease;
         }
 
-        .nav-cta:hover,
         .button:hover {
             background: var(--green-dark);
             transform: translateY(-1px);
@@ -601,14 +559,6 @@
 
         /* RESPONSIVE */
         @media (max-width: 800px) {
-            .nav {
-                gap: 15px;
-            }
-
-            .nav a:not(.nav-cta) {
-                display: none;
-            }
-
             .hero {
                 grid-template-columns: 1fr;
                 gap: 30px;
@@ -652,18 +602,15 @@
             }
         }
 
+        @media (max-width: 768px) {
+            body {
+                padding-bottom: 100px;
+            }
+        }
+
         @media (max-width: 520px) {
             .wrap {
                 width: min(100% - 32px, 1120px);
-            }
-
-            .topbar {
-                height: 70px;
-            }
-
-            .nav-cta {
-                padding: 11px 14px;
-                font-size: 11px;
             }
 
             h1 {
@@ -840,43 +787,7 @@
 
 <body>
 
-    <!-- NAVBAR -->
-    <header class="wrap topbar">
-
-        <a class="brand" href="{{ url('/home') }}">
-            <span class="brand-mark">☾</span>
-            <span>SholatYuk</span>
-        </a>
-
-        <nav class="nav" aria-label="Navigasi utama">
-            @auth
-                <!-- Greeting & Clickable Profile Picture -->
-                <div style="display: flex; align-items: center; gap: 1rem;">
-                    <span style="font-weight: 600; color: #2a4d38;">
-                        Welcome back, {{ Auth::user()->name }}
-                    </span>
-                    <!-- Profile Picture (Inisial Nama) -->
-                    <a href="{{ url('/profile') }}" title="Buka Profil"
-                        style="display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; background-color: #2a4d38; color: white; border-radius: 50%; font-weight: bold; text-decoration: none; font-size: 1.1rem; border: 2px solid #e2e8e0; transition: transform 0.2s;"
-                        onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
-                        {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
-                    </a>
-                </div>
-
-                <!-- Logout must be a POST request in Laravel to prevent CSRF attacks -->
-                {{-- <form action="{{ url('/logout') }}" method="POST" style="margin: 0;">
-                    @csrf
-                    <button type="submit" class="nav-cta" style="background: none; cursor: pointer; font-family: inherit;">
-                        Log out
-                    </button>
-                </form> --}}
-            @endauth
-
-
-
-        </nav>
-
-    </header>
+    @include('partials.navbar')
 
     <main>
 
@@ -1337,6 +1248,8 @@
         </div>
 
     </footer>
+
+    @include('partials.bottomnav')
 
     <script>
         const communityTrigger =
