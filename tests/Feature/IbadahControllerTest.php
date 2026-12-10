@@ -207,7 +207,7 @@ class IbadahControllerTest extends TestCase
             ]);
     }
 
-    public function test_user_in_mode_libur_can_still_store_sunnah_prayer(): void
+    public function test_user_in_mode_libur_cannot_store_sunnah_prayer(): void
     {
         $user = User::factory()->create([
             'gender' => 'P',
@@ -228,8 +228,6 @@ class IbadahControllerTest extends TestCase
             'status' => 'selesai',
         ]);
 
-        $response->assertCreated()
-            ->assertJsonPath('data.tanggal', $tanggal)
-            ->assertJsonPath('data.jenis_ibadah.kategori', 'sunnah');
+        $response->assertForbidden();
     }
 }

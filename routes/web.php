@@ -32,12 +32,19 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 // 3. Protected Dashboard (Only accessible after logging in)
 Route::get('/home', function () {
-    return view('home');
+    $user = auth()->user();
+    $batasLibur = $user->mode_libur && $user->tgl_mulai_libur
+        && \Carbon\Carbon::parse($user->tgl_mulai_libur)->diffInDays(today()) + 1 > 15;
+
+    return view('home', compact('batasLibur'));
 })->middleware('auth')->name('home');
 
 // Profile
 
 Route::middleware(['auth'])->group(function () {
+    // Konten Keagamaan
+    Route::view('/konten-keagamaan', 'konten-keagamaan')->name('konten-keagamaan');
+
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
     Route::put('/profile/update-preferences', [ProfileController::class, 'updatePreferences']);
     Route::get('/profile/contact', [ProfileController::class, 'contactSettings'])->name('profile.contact');

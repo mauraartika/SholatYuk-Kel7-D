@@ -880,6 +880,13 @@
 
     <main>
 
+        @if ($batasLibur ?? false)
+            <div class="wrap" role="alert"
+                style="margin-top:20px;padding:14px 18px;border-radius:14px;background:#fff3cd;color:#664d03;font-size:14px;">
+                Mode Libur sudah lebih dari 15 hari. Nonaktifkan jika sudah bisa sholat.
+            </div>
+        @endif
+
         <!-- HERO SECTION -->
         <section class="wrap hero">
 
@@ -1135,14 +1142,16 @@
                         </article>
                     </a>
 
-                    <article class="feature">
-                        <div class="feature-icon">☾</div>
-                        <h3>Kalender Hijriah</h3>
-                        <p>
-                            Kenali tanggal Hijriah dan momen penting
-                            dalam kalender Islam.
-                        </p>
-                    </article>
+                    <a href="{{ route('konten-keagamaan') }}" class="feature-link">
+                        <article class="feature">
+                            <div class="feature-icon">☾</div>
+                            <h3>Kalender Hijriah & Al-Qur’an</h3>
+                            <p>
+                                Lihat tanggal Hijriah, pengingat hari besar Islam,
+                                dan baca Al-Qur’an.
+                            </p>
+                        </article>
+                    </a>
 
                 </div>
 

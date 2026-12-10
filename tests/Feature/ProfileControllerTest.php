@@ -29,7 +29,7 @@ class ProfileControllerTest extends TestCase
                 'notif_dalil_aktif' => true,
             ]);
 
-        $response->assertForbidden();
+        $response->assertRedirect()->assertSessionHas('error');
 
         $this->assertDatabaseHas('users', [
             'id' => $user->id,

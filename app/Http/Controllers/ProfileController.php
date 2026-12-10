@@ -22,6 +22,11 @@ class ProfileController extends Controller
     {
         $user = Auth::user();
 
+        // UC-06 alt 1: tampilkan pesan di Halaman Profile
+        if ($request->boolean('mode_libur') && $user->gender !== 'P') {
+            return back()->with('error', 'Mode Libur hanya tersedia bagi pengguna perempuan.');
+        }
+
         DB::transaction(function () use ($request, $user) {
             $user = $user->newQuery()
                 ->whereKey($user->getKey())
@@ -30,10 +35,6 @@ class ProfileController extends Controller
 
             $modeLiburSebelumnya = (bool) $user->mode_libur;
             $modeLiburSekarang = $request->boolean('mode_libur');
-
-            if ($modeLiburSekarang && $user->gender !== 'P') {
-                abort(403, 'Mode Libur hanya tersedia bagi pengguna perempuan.');
-            }
 
             $tanggalHariIni = Carbon::today()->toDateString();
 
@@ -68,6 +69,36 @@ class ProfileController extends Controller
                 $user->tgl_mulai_libur = null;
             }
 
+            // UC-06: sholat wajib hari ini yang belum ditandai menjadi "libur"
+            if (!$modeLiburSebelumnya && $modeLiburSekarang) {
+                $wajib = \App\Models\JenisIbadah::where('kategori', 'wajib')->whereNull('user_id')->pluck('id');
+
+                foreach ($wajib as $jenisId) {
+                    $catatan = $user->ibadahSholat()
+                        ->where('jenis_ibadah_id', $jenisId)
+                        ->whereDate('tanggal', $tanggalHariIni)
+                        ->first();
+
+                    if (!$catatan) {
+                        $user->ibadahSholat()->create([
+                            'jenis_ibadah_id' => $jenisId,
+                            'tanggal' => $tanggalHariIni,
+                            'status' => 'libur',
+                        ]);
+                    } elseif ($catatan->status !== 'selesai') {
+                        $catatan->update(['status' => 'libur']);
+                    }
+                }
+            }
+
+            // UC-06 alt 3: kembalikan menjadi "belum"
+            if ($modeLiburSebelumnya && !$modeLiburSekarang) {
+                $user->ibadahSholat()
+                    ->whereDate('tanggal', $tanggalHariIni)
+                    ->where('status', 'libur')
+                    ->update(['status' => 'belum']);
+            }
+
             $user->mode_libur = $modeLiburSekarang;
             $user->dnd = $request->boolean('dnd');
 
@@ -97,24 +128,24 @@ class ProfileController extends Controller
         ];
     }
 
-   public function contactSettings()
-{
-    $this->ensureContactSyncReady();
+    public function contactSettings()
+    {
+        $this->ensureContactSyncReady();
 
-    /** @var \App\Models\User $user */
-    $user = Auth::user();
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
     $syncedContacts = $user->sync_kontak ? $this->matchContactsWithUsers($user) : [];
 
-    return view('profile-contact', [
-        'user' => $user,
-        'syncedContacts' => $syncedContacts,
-    ]);
-}
+        return view('profile-contact', [
+            'user' => $user,
+            'syncedContacts' => $syncedContacts,
+        ]);
+    }
 
     public function syncContacts(Request $request)
     {
         $this->ensureContactSyncReady();
-        
+
         $request->validate([
             'consent' => 'required|in:allow,dont_allow,blocked_demo',
         ]);
@@ -178,7 +209,7 @@ class ProfileController extends Controller
             $matchedUser = User::where('id', '!=', $currentUser->id)
                 ->where(function ($q) use ($contact) {
                     $q->where('no_hp', $contact['no_hp'])
-                      ->orWhere('email', $contact['email']);
+                        ->orWhere('email', $contact['email']);
                 })
                 ->first();
 
@@ -189,6 +220,7 @@ class ProfileController extends Controller
                     'account' => null,
                     'status' => 'unregistered',
                 ];
+
                 continue;
             }
 
@@ -199,6 +231,7 @@ class ProfileController extends Controller
                     'account' => $matchedUser,
                     'status' => 'different_gender',
                 ];
+
                 continue;
             }
 
@@ -218,16 +251,16 @@ class ProfileController extends Controller
         return $results;
     }
     private function ensureContactSyncReady(): void
-{
+    {
     if (!Schema::hasColumn('users', 'no_hp') || !Schema::hasColumn('users', 'sync_kontak')) {
         Artisan::call('migrate', ['--force' => true]);
-    }
+        }
 
     if (!app()->runningUnitTests() && !User::where('email', 'azka.hilmy@example.com')->exists()) {
-        Artisan::call('db:seed', [
-            '--class' => 'MockupContactSeeder',
-            '--force' => true,
-        ]);
+            Artisan::call('db:seed', [
+                '--class' => 'MockupContactSeeder',
+                '--force' => true,
+            ]);
+        }
     }
-}
 }
