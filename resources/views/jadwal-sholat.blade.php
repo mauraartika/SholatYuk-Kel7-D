@@ -49,6 +49,38 @@
             margin: auto;
         }
 
+        .topbar {
+            height: 82px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 20px;
+        }
+
+        .brand-mark {
+            width: 34px;
+            height: 34px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            color: white;
+            background: var(--green);
+        }
+
+        .back-link {
+            color: var(--green);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
         main {
             padding: 55px 0 80px;
         }
@@ -178,13 +210,156 @@
             line-height: 1.7;
         }
 
-        @media (max-width: 768px) {
-            body {
-                padding-bottom: 100px;
+        .prayer-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 999;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            background: rgba(24, 37, 30, .45);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            opacity: 0;
+            transition: opacity .25s ease;
+        }
+
+        .prayer-modal.show {
+            opacity: 1;
+        }
+
+        .prayer-modal-card {
+            position: relative;
+            width: min(380px, 100%);
+            background: var(--white);
+            border: 1px solid var(--line);
+            border-radius: 28px;
+            padding: 40px 30px 30px;
+            text-align: center;
+            box-shadow: 0 30px 60px -20px rgba(24, 37, 30, .35);
+            transform: translateY(18px) scale(.96);
+            transition: transform .3s cubic-bezier(.2, .9, .3, 1.2);
+            overflow: hidden;
+        }
+
+        .prayer-modal.show .prayer-modal-card {
+            transform: translateY(0) scale(1);
+        }
+
+        /* garis aksen di atas kartu */
+        .prayer-modal-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: var(--green);
+        }
+
+        .prayer-modal-icon {
+            position: relative;
+            width: 76px;
+            height: 76px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: var(--mint);
+            color: var(--green);
+            font-size: 34px;
+        }
+
+        .prayer-modal-icon::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 2px solid var(--green);
+            opacity: .35;
+            animation: prayerPulse 2s ease-out infinite;
+        }
+
+        @keyframes prayerPulse {
+            0%   { transform: scale(1);   opacity: .35; }
+            100% { transform: scale(1.6); opacity: 0; }
+        }
+
+        .prayer-modal-eyebrow {
+            color: var(--green);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 10px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .prayer-modal-title {
+            font: 600 30px/1.2 var(--serif);
+            color: var(--green-dark);
+            margin: 0 0 12px;
+        }
+
+        .prayer-modal-time {
+            display: inline-block;
+            background: var(--mint);
+            color: var(--green);
+            font-weight: 700;
+            font-size: 13px;
+            padding: 6px 14px;
+            border-radius: 30px;
+            margin-bottom: 16px;
+        }
+
+        .prayer-modal-text {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.7;
+            margin: 0 0 26px;
+        }
+
+        .prayer-modal-btn {
+            width: 100%;
+            border: 0;
+            background: var(--green);
+            color: var(--white);
+            font: 700 14px var(--sans);
+            padding: 15px 24px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: background .2s, transform .15s;
+        }
+
+        .prayer-modal-btn:hover {
+            background: var(--green-dark);
+        }
+
+        .prayer-modal-btn:active {
+            transform: scale(.97);
+        }
+
+        .prayer-modal-btn:focus-visible {
+            outline: 3px solid var(--mint);
+            outline-offset: 2px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .prayer-modal,
+            .prayer-modal-card,
+            .prayer-modal-btn {
+                transition: none;
+            }
+
+            .prayer-modal-icon::after {
+                animation: none;
             }
         }
 
         @media (max-width: 520px) {
+            .topbar {
+                height: 70px;
+            }
+
             main {
                 padding-top: 40px;
             }
@@ -199,7 +374,16 @@
 
 <body>
 
-    @include('partials.navbar')
+    <header class="wrap topbar">
+        <a class="brand" href="{{ route('home') }}">
+            <span class="brand-mark">☾</span>
+            <span>SholatYuk</span>
+        </a>
+
+        <a href="{{ route('home') }}" class="back-link">
+            ← Kembali
+        </a>
+    </header>
 
     <main class="wrap">
 
@@ -259,8 +443,6 @@
         </p>
 
     </main>
-
-    @include('partials.bottomnav')
 
     @vite('resources/js/app.js')
 

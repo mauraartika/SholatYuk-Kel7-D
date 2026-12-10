@@ -126,39 +126,6 @@
                                     </label>
                                 </div>
                             @endif
-
-                            <!-- Toggle Notif Adzan -->
-                            <div class="flex items-center justify-between border-b border-[#e4e7df] pb-4">
-                                <div>
-                                    <div class="font-medium text-[#18251e]">Notifikasi Adzan</div>
-                                    <div class="text-sm text-[#68736b]">Putar suara adzan saat waktu sholat tiba.</div>
-                                </div>
-                                <label class="relative inline-flex items-center cursor-pointer">
-                                    <input type="checkbox" name="notif_adzan_aktif" id="toggle-adzan" value="1"
-                                        class="sr-only peer" {{ Auth::user()->notif_adzan_aktif ? 'checked' : '' }}>
-                                    <div
-                                        class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-[#315c46]/50 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#315c46]">
-                                    </div>
-                                </label>
-                            </div>
-
-                            <!-- Toggle Notif Dalil -->
-                            <div class="flex items-center justify-between pb-2">
-                                <div>
-                                    <div class="font-medium text-[#18251e]">Notifikasi Dalil Harian</div>
-                                    <div class="text-sm text-[#68736b]">Terima kutipan ayat atau hadits inspiratif
-                                        setiap
-                                        pagi.</div>
-                                </div>
-                                <label class="relative inline-flex items-center cursor-pointer">
-                                    <input type="checkbox" name="notif_dalil_aktif" id="toggle-dalil" value="1"
-                                        class="sr-only peer" {{ Auth::user()->notif_dalil_aktif ? 'checked' : '' }}>
-                                    <div
-                                        class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-[#315c46]/50 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#315c46]">
-                                    </div>
-                                </label>
-                            </div>
-
                         </div>
 
                         <div class="mt-8 flex justify-end">
