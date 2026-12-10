@@ -1051,7 +1051,7 @@
                     </p>
                 </div>
 
-                @include('dashboardibadah')
+                @include('dashboard-ibadah')
 
                 <div class="features">
 
