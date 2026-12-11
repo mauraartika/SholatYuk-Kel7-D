@@ -8,12 +8,13 @@ use App\Models\JenisIbadah;
 use App\Models\JadwalSholat;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\Rule;
 
 class IbadahController extends Controller
 {
     // Menampilkan riwayat ibadah pengguna
-
     public function index(Request $request)
     {
         $user = Auth::user();
@@ -34,7 +35,6 @@ class IbadahController extends Controller
             'data' => $riwayat,
         ]);
     }
-
 
     // Menyimpan atau memperbarui catatan ibadah
     public function store(Request $request, StreakService $streakService)
@@ -58,9 +58,7 @@ class IbadahController extends Controller
         ]);
 
         // Periksa kategori ibadah
-        $jenisIbadah = JenisIbadah::findOrFail(
-            $validated['jenis_ibadah_id']
-        );
+        $jenisIbadah = JenisIbadah::findOrFail($validated['jenis_ibadah_id']);
 
         // UC-04 & UC-05: Mode Libur menolak pencatatan wajib maupun sunnah
         if ($user->mode_libur) {
@@ -78,13 +76,16 @@ class IbadahController extends Controller
                 ->sortBy(fn ($j) => abs($j->latitude - $user->latitude) + abs($j->longitude - $user->longitude))
                 ->first();
 
-            // Jika tabel jadwal_sholat belum terisi, validasi jam dilewati
+            // Jika tabel jadwal_sholat belum terisi, pakai jam dari API
+            $jam = $jadwal?->waktu_mulai ?? $this->jamSholat($jenisIbadah->nama_ibadah, $user);
+
+            if ($jam && now()->format('H:i') < substr($jam, 0, 5)) {
+                return response()->json([
+                    'message' => 'Pencatatan tidak dapat dilakukan karena waktu sholat belum tiba.',
+                ], 422);
+            }
+
             if ($jadwal) {
-                if (now()->format('H:i:s') < $jadwal->waktu_mulai) {
-                    return response()->json([
-                        'message' => 'Pencatatan tidak dapat dilakukan karena waktu sholat belum tiba.',
-                    ], 422);
-                }
                 $validated['jadwal_id'] = $jadwal->id;
             }
         }
@@ -110,5 +111,51 @@ class IbadahController extends Controller
             'data' => $dataIbadah,
             'streak' => $streak,
         ], 201);
+    }
+
+    // Jam mulai sholat hari ini dari API Aladhan
+    private function jamSholat(string $nama, $user): ?string
+    {
+        $kunci = [
+            'subuh' => 'Fajr',
+            'dzuhur' => 'Dhuhr',
+            'ashar' => 'Asr',
+            'maghrib' => 'Maghrib',
+            'isya' => 'Isha',
+        ][strtolower($nama)] ?? null;
+
+        if (!$kunci) {
+            return null;
+        }
+
+        $lat = $user->latitude ?: -7.2575;
+        $lon = $user->longitude ?: 112.7521;
+        $tanggal = now()->format('d-m-Y');
+
+        try {
+            $jadwal = Cache::remember(
+                "jadwal:$tanggal:$lat:$lon",
+                now()->endOfDay(),
+                fn () => Http::timeout(5)
+                    ->get("https://api.aladhan.com/v1/timings/$tanggal", [
+                        'latitude' => $lat,
+                        'longitude' => $lon,
+                        'method' => 20,
+                    ])->throw()->json('data.timings')
+            );
+        } catch (\Throwable $e) {
+            $jadwal = null;
+        }
+
+        // cadangan (perkiraan Surabaya) jika API tidak bisa diakses
+        $jadwal ??= [
+            'Fajr' => '03:55',
+            'Dhuhr' => '11:28',
+            'Asr' => '14:55',
+            'Maghrib' => '17:40',
+            'Isha' => '18:55',
+        ];
+
+        return substr($jadwal[$kunci], 0, 5);
     }
 }

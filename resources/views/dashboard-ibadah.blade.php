@@ -261,6 +261,9 @@
                 $('dbPesan').textContent = t;
                 $('dbPesan').hidden = false;
             };
+            const modeLibur = @json((bool) $u->mode_libur);
+            const tanggalHalaman = @json(today()->toDateString());
+            const urlLogin = @json(route('login'));
             let jadwal = [];
 
             $('dbHijri').textContent = new Intl.DateTimeFormat('id-u-ca-islamic-umalqura', {
@@ -311,7 +314,8 @@
             const surabaya = () => muat(-7.2575, 112.7521, 'Jadwal untuk Surabaya');
             navigator.geolocation ?
                 navigator.geolocation.getCurrentPosition(
-                    p => muat(p.coords.latitude, p.coords.longitude, 'Jadwal sesuai lokasimu'), surabaya, {
+                    p => muat(p.coords.latitude, p.coords.longitude, 'Jadwal sesuai lokasimu'),
+                    surabaya, {
                         timeout: 5000
                     }) :
                 surabaya();
@@ -319,9 +323,24 @@
             // UC-04: tandai atau batalkan langsung dari Homepage
             tombol.forEach((b, i) => b.onclick = async () => {
                 const ok = b.classList.contains('ok');
-                if (!ok && (!jadwal[i] || jadwal[i].waktu > new Date())) return pesan(
-                    'Pencatatan tidak dapat dilakukan karena waktu sholat belum tiba.');
+
+                // Alt 3: pencatatan tidak dapat dilakukan (hanya saat menandai)
+                if (!ok) {
+                    if (modeLibur)
+                        return pesan('Pencatatan tidak dapat dilakukan karena Mode Libur sedang aktif.');
+                    if (new Date().toDateString() !== new Date(tanggalHalaman + 'T00:00:00').toDateString())
+                        return pesan(
+                            'Pencatatan tidak dapat dilakukan karena hari sudah berganti. Muat ulang halaman.'
+                        );
+                    if (!jadwal[i])
+                        return pesan('Pencatatan tidak dapat dilakukan karena jadwal sholat belum dimuat.');
+                    if (jadwal[i].waktu > new Date())
+                        return pesan('Pencatatan tidak dapat dilakukan karena waktu sholat belum tiba.');
+                }
+
+                // Alt 2: konfirmasi pembatalan
                 if (ok && !confirm('Batalkan tanda sholat ' + b.dataset.nama + '?')) return;
+
                 b.disabled = true;
                 try {
                     const r = await fetch('/api/ibadah', {
@@ -329,18 +348,27 @@
                         headers: {
                             'Content-Type': 'application/json',
                             Accept: 'application/json',
-                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')
-                                .content
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
                         },
                         body: JSON.stringify({
                             jenis_ibadah_id: b.dataset.id,
-                            tanggal: @json(today()->toDateString()),
+                            tanggal: tanggalHalaman,
                             status: ok ? 'belum' : 'selesai'
                         })
                     });
-                    if (r.status === 401 || r.status === 419) return location.href =
-                        @json(route('login'));
-                    if (!r.ok) throw new Error((await r.json()).message);
+
+                    // Alt 1: sesi berakhir
+                    if (r.status === 401 || r.status === 419) {
+                        alert('Sesi kamu berakhir. Silakan login kembali.');
+                        return location.href = urlLogin;
+                    }
+
+                    // Alt 3 dari sisi server / Alt 4: gagal menyimpan
+                    if (!r.ok) {
+                        const d = await r.json().catch(() => ({}));
+                        throw new Error(d.message);
+                    }
+
                     location.reload();
                 } catch (e) {
                     b.disabled = false;
