@@ -62,8 +62,12 @@ class IbadahController extends Controller
 
         // UC-04 & UC-05: Mode Libur menolak pencatatan wajib maupun sunnah
         if ($user->mode_libur) {
+            $message = $jenisIbadah->kategori === 'wajib'
+                ? 'Pencatatan sholat wajib dijeda selama Mode Libur aktif.'
+                : 'Pencatatan tidak dapat dilakukan karena Mode Libur aktif.';
+
             return response()->json([
-                'message' => 'Pencatatan tidak dapat dilakukan karena Mode Libur aktif.',
+                'message' => $message,
             ], 403);
         }
 
