@@ -363,16 +363,21 @@
                         return location.href = urlLogin;
                     }
 
-                    // Alt 3 dari sisi server / Alt 4: gagal menyimpan
-                    if (!r.ok) {
+                    // Alt 3 dari sisi server: ditolak validasi (pesan dari server boleh ditampilkan)
+                    if (r.status === 422) {
                         const d = await r.json().catch(() => ({}));
-                        throw new Error(d.message);
+                        b.disabled = false;
+                        return pesan(d.message || 'Pencatatan tidak dapat dilakukan.');
                     }
+
+                    // Alt 4: gagal menyimpan (error server)
+                    if (!r.ok) throw new Error('gagal');
 
                     location.reload();
                 } catch (e) {
+                    // Alt 4: gagal menyimpan (jaringan putus / error server)
                     b.disabled = false;
-                    pesan(e.message || 'Gagal menyimpan. Coba lagi.');
+                    pesan('Gagal menyimpan. Periksa koneksi lalu coba lagi.');
                 }
             });
         })();
