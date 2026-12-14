@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\MasjidTerdekatController;
 use App\Http\Controllers\StatistikController;
 use App\Http\Controllers\LeaderboardController;
 use App\Http\Controllers\SharedStreakController;
@@ -80,9 +81,12 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/api/ibadah', [IbadahController::class, 'index']);
     Route::post('/api/ibadah', [IbadahController::class, 'store']);
 
-    Route::get('/masjid-terdekat', function () {
-        return view('masjidterdekat');
-    })->name('masjid-terdekat');
+    // Masjid Terdekat
+    Route::get('/masjid-terdekat', [MasjidTerdekatController::class, 'index'])
+        ->name('masjid-terdekat.index');
+
+    Route::post('/masjid-terdekat/search', [MasjidTerdekatController::class, 'search'])
+        ->name('masjid-terdekat.search');
 
     Route::get('/arah-kiblat', function () {
         return view('arahkiblat');

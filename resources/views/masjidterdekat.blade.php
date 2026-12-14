@@ -1,9 +1,12 @@
+
 <!DOCTYPE html>
 <html lang="id">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
     <title>Masjid Terdekat - SholatYuk</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -448,6 +451,9 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
     <script>
+        // URL pencarian yang diarahkan ke MasjidTerdekatController.
+        const searchUrl = @json(route('masjid-terdekat.search'));
+
         let userLat = null;
         let userLng = null;
         let map;
@@ -456,7 +462,7 @@
         let mosqueData = [];
         let searchRequestId = 0;
 
-        // Inisialisasi peta
+        // Inisialisasi peta.
         map = L.map('map').setView([-7.2575, 112.7521], 13);
 
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -464,7 +470,7 @@
             attribution: '&copy; OpenStreetMap contributors'
         }).addTo(map);
 
-        // Icon lokasi pengguna
+        // Icon lokasi pengguna.
         const userIcon = L.divIcon({
             className: '',
             html: '<div style="background:#315c46;color:white;border:3px solid white;border-radius:50%;width:25px;height:25px;box-shadow:0 2px 8px #0005"></div>',
@@ -472,7 +478,7 @@
             iconAnchor: [12, 12]
         });
 
-        // Icon masjid
+        // Icon masjid.
         const mosqueIcon = L.divIcon({
             className: '',
             html: '<div style="background:#fff;border:2px solid #315c46;border-radius:50%;width:35px;height:35px;display:grid;place-items:center;font-size:19px;box-shadow:0 2px 8px #0003">🕌</div>',
@@ -480,6 +486,7 @@
             iconAnchor: [17, 17]
         });
 
+        // Mengambil lokasi pengguna dari browser.
         function getUserLocation() {
             const status = document.getElementById('status');
 
@@ -524,7 +531,8 @@
                     }
 
                     status.textContent = message;
-                }, {
+                },
+                {
                     enableHighAccuracy: true,
                     timeout: 15000,
                     maximumAge: 0
@@ -532,6 +540,7 @@
             );
         }
 
+        // Mengirim permintaan pencarian ke Controller Laravel.
         async function searchMosques() {
             if (userLat === null || userLng === null) {
                 return;
@@ -539,168 +548,108 @@
 
             const requestId = ++searchRequestId;
 
-            const radius = document.getElementById('radius').value;
+            const radius = Number(document.getElementById('radius').value);
             const list = document.getElementById('mosqueList');
             const status = document.getElementById('status');
-
             const resultCount = document.getElementById('resultCount');
 
-            // Kosongkan hasil pencarian sebelumnya.
             mosqueData = [];
-            resultCount.textContent = '0 masjid ditemukan';
+            resultCount.textContent = 'Mencari masjid...';
 
-            // Hapus marker masjid sebelumnya dari peta.
             mosqueMarkers.forEach(marker => map.removeLayer(marker));
             mosqueMarkers = [];
 
-            const endpoints = [
-                'https://overpass-api.de/api/interpreter',
-                'https://overpass.kumi.systems/api/interpreter',
-                'https://overpass.private.coffee/api/interpreter'
-            ];
-
             list.innerHTML = `
-            <div class="empty">
-                <span>🕌</span>
-                Sedang mencari masjid terdekat...
-            </div>
-        `;
+                <div class="empty">
+                    <span>🕌</span>
+                    Sedang mencari masjid terdekat...
+                </div>
+            `;
 
-            status.textContent = 'Menghubungi OpenStreetMap...';
+            status.textContent = 'Menghubungi server SholatYuk...';
 
-            const query = `
-            [out:json][timeout:25];
-            (
-                nwr["amenity"="place_of_worship"]["religion"="muslim"](around:${radius},${userLat},${userLng});
-                nwr["building"="mosque"](around:${radius},${userLat},${userLng});
-            );
-            out center tags;
-        `;
+            try {
+                const response = await fetch(searchUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector(
+                            'meta[name="csrf-token"]'
+                        ).content
+                    },
+                    body: JSON.stringify({
+                        latitude: userLat,
+                        longitude: userLng,
+                        radius: radius
+                    })
+                });
 
-            let data = null;
-            let lastError = null;
+                const result = await response.json();
 
-            for (let i = 0; i < endpoints.length; i++) {
-                // Abaikan pencarian lama jika ada permintaan baru.
-                if (requestId !== searchRequestId) return;
-
-                const endpoint = endpoints[i];
-
-                status.textContent =
-                    `Mencoba server OpenStreetMap (${i + 1}/${endpoints.length})...`;
-
-                const controller = new AbortController();
-                const timeout = setTimeout(() => controller.abort(), 35000);
-
-                try {
-                    const response = await fetch(endpoint, {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
-                        },
-                        body: new URLSearchParams({
-                            data: query
-                        }),
-                        signal: controller.signal
-                    });
-
-                    if (!response.ok) {
-                        throw new Error(`HTTP ${response.status}`);
-                    }
-
-                    const result = await response.json();
-
-                    if (!result || !Array.isArray(result.elements)) {
-                        throw new Error('Format data dari server tidak valid.');
-                    }
-
-                    data = result;
-                    break;
-
-                } catch (error) {
-                    lastError = error;
-
-                    console.warn(
-                        `Overpass endpoint ${i + 1} gagal:`,
-                        endpoint,
-                        error
-                    );
-
-                } finally {
-                    clearTimeout(timeout);
+                if (requestId !== searchRequestId) {
+                    return;
                 }
-            }
 
-            // Pastikan respons masih berasal dari pencarian terbaru.
-            if (requestId !== searchRequestId) return;
+                if (!response.ok || !result.success) {
+                    throw new Error(
+                        result.message || 'Gagal mengambil data masjid.'
+                    );
+                }
 
-            if (!data) {
+                if (!Array.isArray(result.data)) {
+                    throw new Error('Format data masjid tidak valid.');
+                }
+
+                mosqueData = result.data
+                    .map(mosque => ({
+                        id: mosque.id,
+                        name: mosque.name || 'Masjid tanpa nama',
+                        lat: Number(mosque.lat),
+                        lng: Number(mosque.lng),
+                        address: mosque.address || 'Alamat belum tersedia',
+                        distance: Number(mosque.distance)
+                    }))
+                    .filter(mosque =>
+                        Number.isFinite(mosque.lat) &&
+                        Number.isFinite(mosque.lng) &&
+                        Number.isFinite(mosque.distance)
+                    )
+                    .sort((a, b) => a.distance - b.distance);
+
+                if (requestId !== searchRequestId) {
+                    return;
+                }
+
+                displayMosques();
+
+            } catch (error) {
+                if (requestId !== searchRequestId) {
+                    return;
+                }
+
                 mosqueData = [];
                 resultCount.textContent = '0 masjid ditemukan';
 
                 list.innerHTML = `
-                <div class="empty">
-                    <span>⚠️</span>
-                    <p>Data masjid gagal dimuat.</p>
-                    <p>Server OpenStreetMap sedang tidak dapat diakses.
-                    Silakan coba beberapa saat lagi.</p>
-                    <button class="primary-btn" onclick="searchMosques()">
-                        Coba Lagi
-                    </button>
-                </div>
-            `;
+                    <div class="empty">
+                        <span>⚠️</span>
+                        <p>Data masjid gagal dimuat.</p>
+                        <p>${escapeHtml(error.message)}</p>
+                        <button class="primary-btn" onclick="searchMosques()">
+                            Coba Lagi
+                        </button>
+                    </div>
+                `;
 
                 status.textContent =
-                    'Pencarian gagal. ' + (lastError?.message || 'Terjadi gangguan.');
+                    'Pencarian gagal. Silakan coba beberapa saat lagi.';
 
-                console.error('Semua endpoint Overpass gagal:', lastError);
-                return;
+                console.error('Kesalahan pencarian masjid:', error);
             }
-
-            // Olah data masjid.
-            mosqueData = data.elements
-                .map(item => {
-                    const lat = Number(item.lat ?? item.center?.lat);
-                    const lng = Number(item.lon ?? item.center?.lon);
-
-                    if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
-                        return null;
-                    }
-
-                    const tags = item.tags || {};
-
-                    const distance = calculateDistance(
-                        userLat,
-                        userLng,
-                        lat,
-                        lng
-                    );
-
-                    const address =
-                        tags['addr:full'] ||
-                        tags['addr:street'] ||
-                        tags['addr:place'] ||
-                        tags['addr:suburb'] ||
-                        tags['addr:city'] ||
-                        'Alamat belum tersedia';
-
-                    return {
-                        id: item.type + '-' + item.id,
-                        lat,
-                        lng,
-                        name: tags.name || tags['name:id'] || 'Masjid tanpa nama',
-                        address,
-                        distance
-                    };
-                })
-                .filter(Boolean)
-                .sort((a, b) => a.distance - b.distance);
-
-            if (requestId !== searchRequestId) return;
-
-            displayMosques();
         }
 
+        // Menampilkan hasil pencarian ke daftar dan peta.
         function displayMosques() {
             const list = document.getElementById('mosqueList');
             const resultCount = document.getElementById('resultCount');
@@ -713,22 +662,25 @@
 
             if (mosqueData.length === 0) {
                 list.innerHTML = `
-                <div class="empty">
-                    <span>🕌</span>
-                    Belum ada data masjid dalam radius ini.
-                    Coba perluas radius pencarian.
-                </div>
-            `;
-                status.textContent = 'Coba pilih radius pencarian yang lebih luas.';
+                    <div class="empty">
+                        <span>🕌</span>
+                        Belum ada data masjid dalam radius ini.
+                        Coba perluas radius pencarian.
+                    </div>
+                `;
+
+                status.textContent =
+                    'Coba pilih radius pencarian yang lebih luas.';
+
                 return;
             }
 
             list.innerHTML = '';
 
             mosqueData.forEach((mosque, index) => {
-                const distanceText = mosque.distance < 1 ?
-                    Math.round(mosque.distance * 1000) + ' meter' :
-                    mosque.distance.toFixed(2) + ' km';
+                const distanceText = mosque.distance < 1
+                    ? Math.round(mosque.distance * 1000) + ' meter'
+                    : mosque.distance.toFixed(2) + ' km';
 
                 const card = document.createElement('article');
                 card.className = 'mosque-card';
@@ -761,9 +713,13 @@
 
                 const viewButton = document.createElement('button');
                 viewButton.textContent = 'Lihat di Peta';
+
                 viewButton.onclick = () => {
                     map.setView([mosque.lat, mosque.lng], 17);
-                    mosqueMarkers[index].openPopup();
+
+                    if (mosqueMarkers[index]) {
+                        mosqueMarkers[index].openPopup();
+                    }
                 };
 
                 const directionLink = document.createElement('a');
@@ -779,13 +735,12 @@
                 list.appendChild(card);
 
                 const marker = L.marker(
-                    [mosque.lat, mosque.lng], {
-                        icon: mosqueIcon
-                    }
+                    [mosque.lat, mosque.lng],
+                    { icon: mosqueIcon }
                 ).addTo(map);
 
                 marker.bindPopup(
-                    `<strong>${escapeHtml(mosque.name)}</strong><br>${distanceText}`
+                    `<strong>${escapeHtml(mosque.name)}</strong><br>${escapeHtml(distanceText)}`
                 );
 
                 mosqueMarkers.push(marker);
@@ -795,6 +750,7 @@
                 ' masjid berdasarkan data OpenStreetMap.';
         }
 
+        // Menghitung jarak antara dua koordinat.
         function calculateDistance(lat1, lon1, lat2, lon2) {
             const earthRadius = 6371;
             const toRad = value => value * Math.PI / 180;
@@ -812,6 +768,7 @@
                 Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
         }
 
+        // Mengamankan teks sebelum dimasukkan ke popup HTML.
         function escapeHtml(value) {
             return String(value).replace(/[&<>"']/g, character => ({
                 '&': '&amp;',
@@ -824,5 +781,4 @@
     </script>
 
 </body>
-
 </html>

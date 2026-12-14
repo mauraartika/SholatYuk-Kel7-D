@@ -115,8 +115,9 @@
         <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}">
             Beranda
         </a>
-        <a href="{{ route('masjid-terdekat') }}" class="{{ request()->routeIs('masjid-terdekat') ? 'active' : '' }}">
+        <a href="{{ route('masjid-terdekat.index') }}" class="{{ request()->routeIs('masjid-terdekat.*') ? 'active' : '' }}">
             Masjid Terdekat
+        </a>
         </a>
         <a href="{{ route('arah-kiblat') }}" class="{{ request()->routeIs('arah-kiblat') ? 'active' : '' }}">
             Arah Kiblat
