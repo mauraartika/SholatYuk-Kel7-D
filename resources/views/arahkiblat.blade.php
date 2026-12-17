@@ -1,9 +1,12 @@
+
 <!DOCTYPE html>
 <html lang="id">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
     <title>Arah Kiblat - SholatYuk</title>
 
     <link
@@ -122,6 +125,7 @@
             font-size: 14px;
             font-weight: 800;
             color: var(--muted);
+            z-index: 2;
         }
 
         .north {
@@ -155,7 +159,9 @@
             height: 100%;
             inset: 0;
             transform: rotate(0deg);
-            transition: transform .5s ease;
+            transform-origin: center;
+            z-index: 1;
+            transition: transform 0.8s ease;
         }
 
         .needle::before {
@@ -192,7 +198,7 @@
             top: 18%;
             transform: translate(-50%, -50%);
             font-size: 25px;
-            z-index: 2;
+            z-index: 3;
         }
 
         .degree {
@@ -223,6 +229,12 @@
         .main-btn:hover {
             background: var(--dark);
             transform: translateY(-2px);
+        }
+
+        .main-btn:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+            transform: none;
         }
 
         .info-grid {
@@ -315,7 +327,9 @@
 
         <section class="heading">
             <div class="eyebrow">Location Utilities</div>
+
             <h1>Temukan arah kiblatmu.</h1>
+
             <p class="subtitle">
                 Ketahui arah Ka'bah dari lokasimu saat ini melalui kompas
                 kiblat SholatYuk. Pastikan kamu mengaktifkan lokasi perangkat
@@ -326,28 +340,34 @@
         <section class="compass-card">
 
             <div class="location-status">
-                📍 <span id="locationText">Lokasi belum terdeteksi</span>
+                📍 <span id="locationText">Menunggu aktivasi</span>
             </div>
 
             <div class="compass">
+
                 <span class="direction north">N</span>
                 <span class="direction east">E</span>
                 <span class="direction south">S</span>
                 <span class="direction west">W</span>
 
                 <div class="needle" id="needle"></div>
+
                 <div class="kaaba">🕋</div>
+
             </div>
 
             <div class="degree" id="degree">--°</div>
-            <div class="degree-label">Arah kiblat dari utara sejati</div>
 
-            <button class="main-btn" onclick="getLocation()">
+            <div class="degree-label">
+                Sudut simulasi kompas
+            </div>
+
+            <button class="main-btn" id="activateButton" onclick="getLocation()">
                 Aktifkan Kompas Kiblat
             </button>
 
             <p class="message" id="message">
-                Tekan tombol untuk mendeteksi lokasi dan menghitung arah kiblat.
+                Tekan tombol untuk mengambil lokasi GPS dan memulai simulasi kompas.
             </p>
 
         </section>
@@ -356,13 +376,13 @@
 
             <div class="info-card">
                 <div class="icon">🧭</div>
-                <h3>Arah Kiblat</h3>
+                <h3>Arah Simulasi</h3>
                 <p id="directionValue">Belum tersedia</p>
             </div>
 
             <div class="info-card">
                 <div class="icon">📍</div>
-                <h3>Koordinat Lokasi</h3>
+                <h3>Koordinat GPS</h3>
                 <p id="coordinateValue">Belum tersedia</p>
             </div>
 
@@ -375,15 +395,16 @@
         </section>
 
         <section class="guide">
+
             <h3>✦ Cara menggunakan kompas kiblat</h3>
+
             <p>
-                1. Aktifkan layanan lokasi pada perangkatmu.<br>
-                2. Tekan tombol "Aktifkan Kompas Kiblat".<br>
-                3. Izinkan browser mengakses lokasi perangkat.<br>
-                4. Arahkan perangkat mengikuti kompas dan sesuaikan
-                orientasinya. Jauhkan perangkat dari benda bermagnet
-                agar hasil sensor lebih stabil.
+                1. Tekan tombol "Aktifkan Kompas Kiblat".<br>
+                2. Izinkan browser mengakses lokasi perangkat.<br>
+                3. Sistem mengambil koordinat GPS dan menghitung arah kiblat aktual.<br>
+                4. Klik kembali untuk melihat sudut simulasi berikutnya.
             </p>
+
         </section>
 
     </main>
@@ -395,155 +416,215 @@
     @include('partials.bottomnav')
 
     <script>
-        const kaabaLat = 21.4225;
-        const kaabaLng = 39.8262;
+        // Urutan sudut simulasi
+        const demoAngles = [340, 270, 150, 90, 34];
 
-        let userLat = null;
-        let userLng = null;
-        let qiblaBearing = null;
-        let deviceHeading = 0;
+        // Indeks untuk mengatur urutan klik
+        let currentIndex = 0;
 
-        function calculateQibla(lat1, lon1) {
-            const toRad = deg => deg * Math.PI / 180;
-            const toDeg = rad => rad * 180 / Math.PI;
+        // Menyimpan data lokasi dan hasil perhitungan
+        let userLatitude = null;
+        let userLongitude = null;
+        let actualQiblaBearing = null;
 
-            const phi1 = toRad(lat1);
-            const phi2 = toRad(kaabaLat);
-            const deltaLambda = toRad(kaabaLng - lon1);
+        // Status untuk mengetahui apakah lokasi sudah berhasil diambil
+        let locationReady = false;
 
-            const y = Math.sin(deltaLambda);
-            const x = Math.cos(phi1) * Math.tan(phi2) -
-                Math.sin(phi1) * Math.cos(deltaLambda);
+        // Elemen halaman
+        const locationText = document.getElementById('locationText');
+        const degree = document.getElementById('degree');
+        const directionValue = document.getElementById('directionValue');
+        const coordinateValue = document.getElementById('coordinateValue');
+        const message = document.getElementById('message');
+        const needle = document.getElementById('needle');
+        const activateButton = document.getElementById('activateButton');
 
-            let bearing = toDeg(Math.atan2(y, x));
-
-            return (bearing + 360) % 360;
-        }
-
+        // Menentukan arah mata angin dari sudut
         function getDirection(degree) {
+
             const directions = [
-                'Utara', 'Timur Laut', 'Timur', 'Tenggara',
-                'Selatan', 'Barat Daya', 'Barat', 'Barat Laut'
+                'Utara',
+                'Timur Laut',
+                'Timur',
+                'Tenggara',
+                'Selatan',
+                'Barat Daya',
+                'Barat',
+                'Barat Laut'
             ];
 
-            return directions[Math.round(degree / 45) % 8];
+            return directions[
+                Math.round(degree / 45) % 8
+            ];
         }
 
+        // Mengambil lokasi GPS dari browser
         function getLocation() {
-            const message = document.getElementById('message');
 
-            if (!navigator.geolocation) {
-                message.textContent =
-                    'Browser tidak mendukung fitur lokasi.';
+            // Jika lokasi sudah berhasil diperoleh,
+            // klik berikutnya hanya menjalankan simulasi.
+            if (locationReady) {
+                runSimulation();
                 return;
             }
 
-            message.textContent = 'Sedang mendeteksi lokasi...';
+            if (!navigator.geolocation) {
+                locationText.textContent = 'GPS tidak didukung';
+                message.textContent =
+                    'Browser kamu tidak mendukung fitur Geolocation API.';
+                return;
+            }
 
+            activateButton.disabled = true;
+            activateButton.textContent = 'Mendeteksi lokasi...';
+
+            locationText.textContent = 'Sedang mendeteksi lokasi...';
+
+            message.textContent =
+                'Mohon izinkan akses lokasi pada browser kamu.';
+
+            // Meminta koordinat GPS perangkat
             navigator.geolocation.getCurrentPosition(
-                function(position) {
-                    userLat = position.coords.latitude;
-                    userLng = position.coords.longitude;
 
-                    qiblaBearing = calculateQibla(userLat, userLng);
+                // Jika lokasi berhasil diperoleh
+                async function(position) {
 
-                    document.getElementById('locationText').textContent =
-                        'Lokasi berhasil terdeteksi';
+                    userLatitude = position.coords.latitude;
+                    userLongitude = position.coords.longitude;
 
-                    document.getElementById('degree').textContent =
-                        qiblaBearing.toFixed(1) + '°';
+                    try {
 
-                    document.getElementById('directionValue').textContent =
-                        getDirection(qiblaBearing);
+                        // Mengirim koordinat GPS ke Laravel Controller
+                        const response = await fetch(
+                            "{{ route('arah-kiblat.calculate') }}",
+                            {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'Accept': 'application/json',
+                                    'X-CSRF-TOKEN': document.querySelector(
+                                        'meta[name="csrf-token"]'
+                                    ).content
+                                },
+                                body: JSON.stringify({
+                                    latitude: userLatitude,
+                                    longitude: userLongitude
+                                })
+                            }
+                        );
 
-                    document.getElementById('coordinateValue').textContent =
-                        userLat.toFixed(3) + ', ' + userLng.toFixed(3);
+                        const result = await response.json();
 
-                    updateCompass();
+                        if (!response.ok) {
+                            throw new Error(
+                                result.message || 'Gagal menghitung arah kiblat.'
+                            );
+                        }
 
-                    message.textContent =
-                        'Arah kiblat berhasil dihitung. Aktifkan sensor kompas jika perangkat mendukungnya.';
+                        if (!result.success) {
+                            throw new Error('Perhitungan arah kiblat gagal.');
+                        }
 
-                    startCompass();
-                },
-                function(error) {
-                    if (error.code === 1) {
+                        // Menyimpan hasil bearing aktual dari controller
+                        actualQiblaBearing = result.qiblaBearing;
+
+                        // Menampilkan koordinat GPS
+                        coordinateValue.textContent =
+                            userLatitude.toFixed(4) + ', ' +
+                            userLongitude.toFixed(4);
+
+                        locationText.textContent = 'Lokasi GPS berhasil ditemukan';
+
+                        // Menandai lokasi sudah berhasil diambil
+                        locationReady = true;
+
+                        // Mengaktifkan kembali tombol
+                        activateButton.disabled = false;
+                        activateButton.textContent = 'Aktifkan Kompas Kiblat';
+
+                        // Menjalankan sudut simulasi pertama
+                        runSimulation();
+
+                    } catch (error) {
+
+                        locationText.textContent = 'Gagal memproses lokasi';
+
                         message.textContent =
-                            'Izin lokasi ditolak. Aktifkan izin lokasi di browser.';
-                    } else {
-                        message.textContent =
-                            'Lokasi tidak dapat dideteksi. Silakan coba lagi.';
+                            'Terjadi kesalahan: ' + error.message;
+
+                        activateButton.disabled = false;
+                        activateButton.textContent = 'Coba Lagi';
                     }
-                }, {
+                },
+
+                // Jika GPS gagal mengambil lokasi
+                function(error) {
+
+                    activateButton.disabled = false;
+                    activateButton.textContent = 'Coba Lagi';
+
+                    switch (error.code) {
+
+                        case error.PERMISSION_DENIED:
+                            locationText.textContent = 'Izin lokasi ditolak';
+                            message.textContent =
+                                'Silakan izinkan akses lokasi pada pengaturan browser.';
+                            break;
+
+                        case error.POSITION_UNAVAILABLE:
+                            locationText.textContent = 'Lokasi tidak tersedia';
+                            message.textContent =
+                                'Perangkat tidak dapat menemukan lokasi saat ini.';
+                            break;
+
+                        case error.TIMEOUT:
+                            locationText.textContent = 'Waktu deteksi habis';
+                            message.textContent =
+                                'Pengambilan lokasi terlalu lama. Silakan coba lagi.';
+                            break;
+
+                        default:
+                            locationText.textContent = 'Gagal mendeteksi lokasi';
+                            message.textContent =
+                                'Terjadi kesalahan saat mengambil lokasi GPS.';
+                    }
+                },
+
+                {
                     enableHighAccuracy: true,
-                    timeout: 15000,
+                    timeout: 20000,
                     maximumAge: 0
                 }
             );
         }
 
-        function updateCompass() {
-            if (qiblaBearing === null) return;
+        // Menggerakkan jarum berdasarkan urutan simulasi
+        function runSimulation() {
 
-            const rotation = qiblaBearing - deviceHeading;
+            // Mengambil sudut berdasarkan urutan klik
+            const targetAngle = demoAngles[currentIndex];
 
-            document.getElementById('needle').style.transform =
-                `rotate(${rotation}deg)`;
-        }
+            // Menampilkan sudut simulasi
+            degree.textContent = targetAngle + '°';
 
-        function startCompass() {
-            if (!window.DeviceOrientationEvent) {
-                document.getElementById('message').textContent =
-                    'Sensor kompas tidak tersedia di perangkat ini. Sudut kiblat tetap dapat dilihat.';
-                return;
-            }
+            // Menampilkan arah mata angin simulasi
+            directionValue.textContent =
+                getDirection(targetAngle);
 
-            if (typeof DeviceOrientationEvent.requestPermission === 'function') {
-                DeviceOrientationEvent.requestPermission()
-                    .then(permission => {
-                        if (permission === 'granted') {
-                            window.addEventListener(
-                                'deviceorientation',
-                                handleOrientation,
-                                true
-                            );
-                        } else {
-                            document.getElementById('message').textContent =
-                                'Izin sensor kompas tidak diberikan. Sudut kiblat tetap tersedia.';
-                        }
-                    })
-                    .catch(() => {
-                        document.getElementById('message').textContent =
-                            'Sensor kompas tidak dapat diaktifkan pada perangkat ini.';
-                    });
-            } else {
-                window.addEventListener(
-                    'deviceorientationabsolute',
-                    handleOrientation,
-                    true
-                );
+            // Menggerakkan jarum kompas
+            needle.style.transform =
+                `rotate(${targetAngle}deg)`;
 
-                window.addEventListener(
-                    'deviceorientation',
-                    handleOrientation,
-                    true
-                );
-            }
-        }
+            // Menampilkan informasi simulasi dan bearing aktual
+            message.textContent =
+                'Sudut simulasi: ' + targetAngle + '° (' +
+                getDirection(targetAngle) +
+                '). Bearing kiblat aktual berdasarkan GPS: ' +
+                actualQiblaBearing + '°.';
 
-        function handleOrientation(event) {
-            let heading = null;
-
-            if (typeof event.webkitCompassHeading === 'number') {
-                heading = event.webkitCompassHeading;
-            } else if (event.absolute && typeof event.alpha === 'number') {
-                heading = 360 - event.alpha;
-            }
-
-            if (heading !== null) {
-                deviceHeading = heading;
-                updateCompass();
-            }
+            // Pindah ke sudut selanjutnya
+            currentIndex =
+                (currentIndex + 1) % demoAngles.length;
         }
     </script>
 

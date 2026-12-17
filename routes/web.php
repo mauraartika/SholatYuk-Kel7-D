@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\MasjidTerdekatController;
+use App\Http\Controllers\ArahKiblatController;
 use App\Http\Controllers\StatistikController;
 use App\Http\Controllers\LeaderboardController;
 use App\Http\Controllers\SharedStreakController;
@@ -80,14 +82,21 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/api/ibadah', [IbadahController::class, 'index']);
     Route::post('/api/ibadah', [IbadahController::class, 'store']);
 
-    Route::get('/masjid-terdekat', function () {
-        return view('masjidterdekat');
-    })->name('masjid-terdekat');
+    // Masjid Terdekat
+    Route::get('/masjid-terdekat', [MasjidTerdekatController::class, 'index'])
+        ->name('masjid-terdekat.index');
 
-    Route::get('/arah-kiblat', function () {
-        return view('arahkiblat');
-    })->name('arah-kiblat');
+    Route::post('/masjid-terdekat/search', [MasjidTerdekatController::class, 'search'])
+        ->name('masjid-terdekat.search');
 
+    // Fitur Arah Kiblat
+    Route::get('/arah-kiblat', [ArahKiblatController::class, 'index'])
+        ->name('arah-kiblat');
+
+    Route::post('/arah-kiblat/hitung', [ArahKiblatController::class, 'calculate'])
+        ->name('arah-kiblat.calculate');
+
+    // Leaderboard
     Route::get('/leaderboard', [LeaderboardController::class, 'index'])
         ->name('leaderboard');
 
