@@ -105,12 +105,6 @@ class User extends Authenticatable
             });
     }
 
-    // Relasi statistik ibadah pengguna
-    public function statistikIbadah(): HasMany
-    {
-        return $this->hasMany(StatistikIbadah::class);
-    }
-
     // Relasi riwayat periode Mode Libur pengguna
     public function modeLiburPeriods(): HasMany
     {

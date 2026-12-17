@@ -12,7 +12,6 @@ class IbadahSholat extends Model
     protected $fillable = [
         'user_id',
         'jenis_ibadah_id',
-        'jadwal_id',
         'tanggal',
         'waktu_pelaksanaan',
         'status',
@@ -36,8 +35,5 @@ class IbadahSholat extends Model
         return $this->belongsTo(JenisIbadah::class);
     }
 
-    public function jadwal(): BelongsTo
-    {
-        return $this->belongsTo(JadwalSholat::class, 'jadwal_id');
-    }
+   
 }

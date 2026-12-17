@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Services\StreakService;
 use App\Models\IbadahSholat;
 use App\Models\JenisIbadah;
-use App\Models\JadwalSholat;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -71,28 +70,16 @@ class IbadahController extends Controller
             ], 403);
         }
 
-        // UC-04: waktu sholat wajib harus sudah tiba
-        if ($jenisIbadah->kategori === 'wajib' && $validated['status'] === 'selesai') {
-            $jadwal = JadwalSholat::whereDate('tanggal', $validated['tanggal'])
-                ->whereRaw('LOWER(nama_sholat) = ?', [strtolower($jenisIbadah->nama_ibadah)])
-                ->get()
-                // pilih jadwal yang lokasinya paling dekat dengan pengguna
-                ->sortBy(fn ($j) => abs($j->latitude - $user->latitude) + abs($j->longitude - $user->longitude))
-                ->first();
+      // UC-04: waktu sholat wajib harus sudah tiba
+if ($jenisIbadah->kategori === 'wajib' && $validated['status'] === 'selesai') {
+    $jam = $this->jamSholat($jenisIbadah->nama_ibadah, $user);
 
-            // Jika tabel jadwal_sholat belum terisi, pakai jam dari API
-            $jam = $jadwal?->waktu_mulai ?? $this->jamSholat($jenisIbadah->nama_ibadah, $user);
-
-            if ($jam && now()->format('H:i') < substr($jam, 0, 5)) {
-                return response()->json([
-                    'message' => 'Pencatatan tidak dapat dilakukan karena waktu sholat belum tiba.',
-                ], 422);
-            }
-
-            if ($jadwal) {
-                $validated['jadwal_id'] = $jadwal->id;
-            }
-        }
+    if ($jam && now()->format('H:i') < substr($jam, 0, 5)) {
+        return response()->json([
+            'message' => 'Pencatatan tidak dapat dilakukan karena waktu sholat belum tiba.',
+        ], 422);
+    }
+}
 
         $ibadah = IbadahSholat::updateOrCreate(
             [
