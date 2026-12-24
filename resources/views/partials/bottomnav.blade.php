@@ -89,3 +89,5 @@
         Komunitas
     </a>
 </nav>
+
+@vite('resources/js/app.js')

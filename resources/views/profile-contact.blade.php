@@ -28,7 +28,8 @@
             </svg>
             SholatYuk
         </a>
-        <a href="{{ route('profile') }}" class="text-sm font-medium text-gray-500 hover:text-[#2a4d38] transition-colors">
+        <a href="{{ route('profile') }}"
+            class="text-sm font-medium text-gray-500 hover:text-[#2a4d38] transition-colors">
             ← Kembali ke Profil
         </a>
     </header>
@@ -38,7 +39,8 @@
         <div class="mb-8">
             <h1 class="text-3xl font-serif-custom text-[#1a3023]">Allow connect to Contact</h1>
             <p class="text-gray-500 mt-2 text-sm leading-relaxed">
-                Kami hanya mengakses informasi kontak perangkat atas persetujuanmu, dan data tersebut digunakan semata-mata untuk menghubungkanmu dengan pengguna sesama gender di platform <strong>SholatYuk</strong>.
+                Kami hanya mengakses informasi kontak perangkat atas persetujuanmu, dan data tersebut digunakan
+                semata-mata untuk menghubungkanmu dengan pengguna sesama gender di platform <strong>SholatYuk</strong>.
             </p>
         </div>
 
@@ -67,24 +69,29 @@
             <form action="{{ route('profile.contact.sync') }}" method="POST" class="space-y-4">
                 @csrf
 
-                <label class="flex items-center justify-between p-4 rounded-2xl border cursor-pointer transition-colors {{ $user->sync_kontak ? 'border-[#2a4d38] bg-[#f7f8f4]' : 'border-gray-200 hover:border-gray-300' }}">
+                <label
+                    class="flex items-center justify-between p-4 rounded-2xl border cursor-pointer transition-colors {{ $user->sync_kontak ? 'border-[#2a4d38] bg-[#f7f8f4]' : 'border-gray-200 hover:border-gray-300' }}">
                     <div class="flex items-center gap-3">
                         <input type="radio" name="consent" value="allow" {{ $user->sync_kontak ? 'checked' : '' }}
                             class="w-4 h-4 text-[#2a4d38] focus:ring-[#2a4d38]">
                         <div>
                             <div class="font-semibold text-[#1a3023] text-sm">Allow</div>
-                            <div class="text-xs text-gray-500">Sinkronkan kontak dan tambahkan teman sesama gender secara otomatis.</div>
+                            <div class="text-xs text-gray-500">Sinkronkan kontak dan tambahkan teman sesama gender
+                                secara otomatis.</div>
                         </div>
                     </div>
                 </label>
 
-                <label class="flex items-center justify-between p-4 rounded-2xl border cursor-pointer transition-colors {{ !$user->sync_kontak ? 'border-[#2a4d38] bg-[#f7f8f4]' : 'border-gray-200 hover:border-gray-300' }}">
+                <label
+                    class="flex items-center justify-between p-4 rounded-2xl border cursor-pointer transition-colors {{ !$user->sync_kontak ? 'border-[#2a4d38] bg-[#f7f8f4]' : 'border-gray-200 hover:border-gray-300' }}">
                     <div class="flex items-center gap-3">
-                        <input type="radio" name="consent" value="dont_allow" {{ !$user->sync_kontak ? 'checked' : '' }}
+                        <input type="radio" name="consent" value="dont_allow"
+                            {{ !$user->sync_kontak ? 'checked' : '' }}
                             class="w-4 h-4 text-[#2a4d38] focus:ring-[#2a4d38]">
                         <div>
                             <div class="font-semibold text-[#1a3023] text-sm">Don't allow</div>
-                            <div class="text-xs text-gray-500">Jangan akses kontak perangkat dan biarkan daftar pertemanan tetap.</div>
+                            <div class="text-xs text-gray-500">Jangan akses kontak perangkat dan biarkan daftar
+                                pertemanan tetap.</div>
                         </div>
                     </div>
                 </label>
@@ -114,7 +121,8 @@
                 <div class="flex items-center justify-between mb-6">
                     <div>
                         <h3 class="text-lg font-bold text-[#1a3023]">Kontak Perangkat Terdeteksi</h3>
-                        <p class="text-xs text-gray-500 mt-0.5">Filter otomatis sesama gender ({{ $user->gender === 'L' ? 'Laki-laki' : 'Perempuan' }}) diterapkan.</p>
+                        <p class="text-xs text-gray-500 mt-0.5">Filter otomatis sesama gender
+                            ({{ $user->gender === 'L' ? 'Laki-laki' : 'Perempuan' }}) diterapkan.</p>
                     </div>
                     <a href="{{ route('teman.index') }}" class="text-sm font-medium text-[#2a4d38] hover:underline">
                         Lihat Daftar Teman →
@@ -130,11 +138,14 @@
                             </div>
 
                             @if ($item['status'] === 'connected')
-                                <span class="px-3 py-1 rounded-full text-xs font-medium bg-green-50 text-[#2a4d38] border border-green-200">
+                                <span
+                                    class="px-3 py-1 rounded-full text-xs font-medium bg-green-50 text-[#2a4d38] border border-green-200">
                                     ✓ Terhubung di Pertemanan
                                 </span>
                             @elseif ($item['status'] === 'different_gender')
-                                <span class="px-3 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200" title="FR-04: Interaksi sosial dibatasi sesama gender">
+                                <span
+                                    class="px-3 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200"
+                                    title="FR-04: Interaksi sosial dibatasi sesama gender">
                                     Beda Gender (Dilewati)
                                 </span>
                             @else
@@ -149,6 +160,8 @@
         @endif
 
     </main>
+
+    @vite('resources/js/app.js')
 
 </body>
 
