@@ -18,7 +18,6 @@ class ProfileControllerTest extends TestCase
             'tgl_mulai_libur' => null,
             'dnd' => false,
             'notif_adzan_aktif' => true,
-            'notif_dalil_aktif' => true,
         ]);
 
         $response = $this->actingAs($user)
@@ -26,7 +25,6 @@ class ProfileControllerTest extends TestCase
                 'mode_libur' => true,
                 'dnd' => false,
                 'notif_adzan_aktif' => true,
-                'notif_dalil_aktif' => true,
             ]);
 
         $response->assertRedirect()->assertSessionHas('error');
@@ -52,7 +50,6 @@ class ProfileControllerTest extends TestCase
             'tgl_mulai_libur' => null,
             'dnd' => false,
             'notif_adzan_aktif' => true,
-            'notif_dalil_aktif' => true,
         ]);
 
         $periodeLama = $user->modeLiburPeriods()->create([
@@ -65,7 +62,6 @@ class ProfileControllerTest extends TestCase
                 'mode_libur' => true,
                 'dnd' => false,
                 'notif_adzan_aktif' => true,
-                'notif_dalil_aktif' => true,
             ]);
 
         $response->assertRedirect();
@@ -97,7 +93,6 @@ class ProfileControllerTest extends TestCase
             'tgl_mulai_libur' => '2026-11-20',
             'dnd' => false,
             'notif_adzan_aktif' => true,
-            'notif_dalil_aktif' => true,
         ]);
 
         $response = $this->actingAs($user)
@@ -105,7 +100,6 @@ class ProfileControllerTest extends TestCase
                 'mode_libur' => false,
                 'dnd' => false,
                 'notif_adzan_aktif' => true,
-                'notif_dalil_aktif' => true,
             ]);
 
         $response->assertRedirect();
@@ -129,14 +123,12 @@ class ProfileControllerTest extends TestCase
             'gender' => 'L',
             'dnd' => false,
             'notif_adzan_aktif' => true,
-            'notif_dalil_aktif' => true,
         ]);
 
         $response = $this->actingAs($user)
             ->put('/profile/update-preferences', [
                 'dnd' => true,
                 'notif_adzan_aktif' => true,
-                'notif_dalil_aktif' => true,
             ]);
 
         $response->assertRedirect();
@@ -145,7 +137,6 @@ class ProfileControllerTest extends TestCase
             'id' => $user->id,
             'dnd' => true,
             'notif_adzan_aktif' => false,
-            'notif_dalil_aktif' => false,
         ]);
     }
 
@@ -155,14 +146,12 @@ class ProfileControllerTest extends TestCase
             'gender' => 'L',
             'dnd' => true,
             'notif_adzan_aktif' => false,
-            'notif_dalil_aktif' => false,
         ]);
 
         $response = $this->actingAs($user)
             ->put('/profile/update-preferences', [
                 'dnd' => false,
                 'notif_adzan_aktif' => true,
-                'notif_dalil_aktif' => false,
             ]);
 
         $response->assertRedirect();
@@ -171,7 +160,6 @@ class ProfileControllerTest extends TestCase
             'id' => $user->id,
             'dnd' => false,
             'notif_adzan_aktif' => true,
-            'notif_dalil_aktif' => false,
         ]);
     }
 }

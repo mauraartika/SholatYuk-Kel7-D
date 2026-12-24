@@ -711,7 +711,7 @@
         <section class="heading">
             <div class="eyebrow">Akun & Pengaturan</div>
             <h1>Pengaturan Adzan & Notifikasi.</h1>
-            <p class="subtitle">Atur preferensi ibadah dan notifikasi sholat serta dalil.</p>
+            <p class="subtitle">Atur preferensi ibadah dan notifikasi sholat.</p>
         </section>
 
         <!-- FITUR -->

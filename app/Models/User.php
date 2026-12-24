@@ -30,7 +30,6 @@ class User extends Authenticatable
         'longitude',
         'mode_libur',
         'notif_adzan_aktif',
-        'notif_dalil_aktif',
         'dnd',
         'suara_adzan_id',
     ];
@@ -49,7 +48,6 @@ class User extends Authenticatable
             'mode_libur' => 'boolean',
             'dnd' => 'boolean',
             'notif_adzan_aktif' => 'boolean',
-            'notif_dalil_aktif' => 'boolean',
         ];
     }
 

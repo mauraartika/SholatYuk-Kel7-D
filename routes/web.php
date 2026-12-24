@@ -58,7 +58,6 @@ Route::middleware(['auth'])->group(function () {
         return response()->json([
             'dnd' => (bool) $user->dnd,
             'notif_adzan_aktif' => (bool) $user->notif_adzan_aktif,
-            'notif_dalil_aktif' => (bool) $user->notif_dalil_aktif,
         ]);
     });
 

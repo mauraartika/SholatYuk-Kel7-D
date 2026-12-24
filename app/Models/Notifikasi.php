@@ -12,7 +12,6 @@ class Notifikasi extends Model
     protected $fillable = [
         'pengirim_id',
         'penerima_id',
-        'dalil_id',
         'streak_id',
         'jenis',
         'isi_pesan',
@@ -36,11 +35,6 @@ class Notifikasi extends Model
     public function penerima(): BelongsTo
     {
         return $this->belongsTo(User::class, 'penerima_id');
-    }
-
-    public function dalil(): BelongsTo
-    {
-        return $this->belongsTo(Dalil::class, 'dalil_id');
     }
 
     public function streak(): BelongsTo

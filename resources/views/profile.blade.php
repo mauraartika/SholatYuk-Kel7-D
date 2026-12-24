@@ -169,13 +169,11 @@
         document.addEventListener('DOMContentLoaded', function() {
             const dndToggle = document.getElementById('toggle-dnd');
             const adzanToggle = document.getElementById('toggle-adzan');
-            const dalilToggle = document.getElementById('toggle-dalil');
 
-            if (dndToggle && adzanToggle && dalilToggle) {
+            if (dndToggle && adzanToggle) {
                 dndToggle.addEventListener('change', function() {
                     if (this.checked) {
                         adzanToggle.checked = false;
-                        dalilToggle.checked = false;
                     }
                 });
 
@@ -186,7 +184,6 @@
                 };
 
                 adzanToggle.addEventListener('change', turnOffDnd);
-                dalilToggle.addEventListener('change', turnOffDnd);
             }
         });
     </script>

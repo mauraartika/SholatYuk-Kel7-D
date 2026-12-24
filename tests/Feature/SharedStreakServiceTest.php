@@ -440,8 +440,8 @@ class SharedStreakServiceTest extends TestCase
             'pengirim_id' => $userA->id,
             'penerima_id' => $userB->id,
             'streak_id' => $streak->id,
-            'jenis' => 'dalil',
-            'isi_pesan' => 'Pesan dalil',
+            'jenis' => 'adzan',
+            'isi_pesan' => 'Pengingat waktu sholat',
             'waktu_kirim' => '2026-12-02 08:00:00',
             'status_baca' => false,
         ]);
@@ -450,8 +450,8 @@ class SharedStreakServiceTest extends TestCase
             'pengirim_id' => $userB->id,
             'penerima_id' => $userA->id,
             'streak_id' => $streak->id,
-            'jenis' => 'dalil',
-            'isi_pesan' => 'Pesan dalil',
+            'jenis' => 'adzan',
+            'isi_pesan' => 'Pengingat waktu sholat',
             'waktu_kirim' => '2026-12-02 09:00:00',
             'status_baca' => false,
         ]);

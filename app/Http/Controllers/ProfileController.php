@@ -104,10 +104,8 @@ class ProfileController extends Controller
 
             if ($user->dnd) {
                 $user->notif_adzan_aktif = false;
-                $user->notif_dalil_aktif = false;
             } else {
                 $user->notif_adzan_aktif = $request->boolean('notif_adzan_aktif');
-                $user->notif_dalil_aktif = $request->boolean('notif_dalil_aktif');
             }
 
             $user->save();
