@@ -8,6 +8,7 @@ use App\Models\JenisIbadah;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\Rule;
 
@@ -70,29 +71,64 @@ class IbadahController extends Controller
             ], 403);
         }
 
-      // UC-04: waktu sholat wajib harus sudah tiba
-if ($jenisIbadah->kategori === 'wajib' && $validated['status'] === 'selesai') {
-    $jam = $this->jamSholat($jenisIbadah->nama_ibadah, $user);
+        // Khusus pencatatan sholat wajib dari Homepage UC-04.
+        // Penanda sumber bukan pengganti autentikasi atau validasi.
+        $dariHomepage = $jenisIbadah->kategori === 'wajib'
+            && $request->input('sumber') === 'homepage_uc04';
 
-    if ($jam && now()->format('H:i') < substr($jam, 0, 5)) {
-        return response()->json([
-            'message' => 'Pencatatan tidak dapat dilakukan karena waktu sholat belum tiba.',
-        ], 422);
-    }
-}
+        // UC-04: validasi waktu hanya ketika menandai sholat wajib.
+        if ($jenisIbadah->kategori === 'wajib' && $validated['status'] === 'selesai') {
+            if ($dariHomepage) {
+                $lokasi = $request->validate([
+                    'latitude' => ['required', 'numeric', 'between:-90,90'],
+                    'longitude' => ['required', 'numeric', 'between:-180,180'],
+                ]);
 
-        $ibadah = IbadahSholat::updateOrCreate(
-            [
-                'user_id' => $user->id,
-                'jenis_ibadah_id' => $validated['jenis_ibadah_id'],
-                'tanggal' => $validated['tanggal'],
-            ],
-            $validated
-        );
+                $jam = $this->jamSholat(
+                    $jenisIbadah->nama_ibadah,
+                    $user,
+                    (float) $lokasi['latitude'],
+                    (float) $lokasi['longitude']
+                );
 
-        $streak = $streakService->sync($user);
+                if ($jam === null) {
+                    return response()->json([
+                        'message' => 'Pencatatan tidak dapat dilakukan karena jadwal sholat tidak tersedia.',
+                    ], 422);
+                }
+            } else {
+                // Pertahankan perilaku lama pada halaman lain.
+                $jam = $this->jamSholat($jenisIbadah->nama_ibadah, $user);
+            }
 
-        $ibadah->load('jenisIbadah');
+            if ($jam && now()->format('H:i') < substr($jam, 0, 5)) {
+                return response()->json([
+                    'message' => 'Pencatatan tidak dapat dilakukan karena waktu sholat belum tiba.',
+                ], 422);
+            }
+        }
+
+        $simpan = function () use ($user, $validated, $streakService) {
+            $ibadah = IbadahSholat::updateOrCreate(
+                [
+                    'user_id' => $user->id,
+                    'jenis_ibadah_id' => $validated['jenis_ibadah_id'],
+                    'tanggal' => $validated['tanggal'],
+                ],
+                $validated
+            );
+
+            $streak = $streakService->sync($user);
+
+            $ibadah->load('jenisIbadah');
+
+            return [$ibadah, $streak];
+        };
+
+        // Transaction tambahan hanya untuk request Homepage UC-04.
+        [$ibadah, $streak] = $dariHomepage
+            ? DB::transaction($simpan)
+            : $simpan();
 
         $dataIbadah = $ibadah->toArray();
         $dataIbadah['tanggal'] = $ibadah->tanggal->format('Y-m-d');
@@ -105,8 +141,12 @@ if ($jenisIbadah->kategori === 'wajib' && $validated['status'] === 'selesai') {
     }
 
     // Jam mulai sholat hari ini dari API Aladhan
-    private function jamSholat(string $nama, $user): ?string
-    {
+    private function jamSholat(
+        string $nama,
+        $user,
+        ?float $latitude = null,
+        ?float $longitude = null
+    ): ?string {
         $kunci = [
             'subuh' => 'Fajr',
             'dzuhur' => 'Dhuhr',
@@ -119,8 +159,15 @@ if ($jenisIbadah->kategori === 'wajib' && $validated['status'] === 'selesai') {
             return null;
         }
 
-        $lat = $user->latitude ?: -7.2575;
-        $lon = $user->longitude ?: 112.7521;
+        $pakaiLokasiHomepage = $latitude !== null && $longitude !== null;
+
+        $lat = $pakaiLokasiHomepage
+            ? $latitude
+            : ($user->latitude ?: -7.2575);
+
+        $lon = $pakaiLokasiHomepage
+            ? $longitude
+            : ($user->longitude ?: 112.7521);
         $tanggal = now()->format('d-m-Y');
 
         try {
@@ -138,7 +185,20 @@ if ($jenisIbadah->kategori === 'wajib' && $validated['status'] === 'selesai') {
             $jadwal = null;
         }
 
-        // cadangan (perkiraan Surabaya) jika API tidak bisa diakses
+        // Khusus Homepage: jadwal harus valid dan sesuai lokasi.
+        if (
+            $pakaiLokasiHomepage
+            && (
+                !is_array($jadwal)
+                || !isset($jadwal[$kunci])
+                || !is_string($jadwal[$kunci])
+                || !preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d/', $jadwal[$kunci])
+            )
+        ) {
+            return null;
+        }
+
+        // cadangan (perkiraan Surabaya) untuk pemanggil lama
         $jadwal ??= [
             'Fajr' => '03:55',
             'Dhuhr' => '11:28',

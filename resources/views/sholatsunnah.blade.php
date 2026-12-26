@@ -1,769 +1,514 @@
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
     <meta charset="UTF-8">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
     <title>Sholat Sunnah - SholatYuk</title>
 
-    <link
-        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
-        rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
 
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
+        :root {
+            --paper: #f7f7f2;
+            --ink: #18251e;
+            --muted: #68736b;
+            --green: #365746;
+            --mint: #e8eee7;
+            --line: #e4e7df;
+            --sans: 'DM Sans', sans-serif;
+            --serif: 'Playfair Display', Georgia, serif;
         }
 
         body {
-            background: #f7f7f2;
-            color: #18251e;
-            font-family: "DM Sans", Arial, sans-serif;
-            padding-bottom: 100px;
+            margin: 0;
+            background: var(--paper);
+            color: var(--ink);
+            font-family: var(--sans);
+            padding-bottom: 92px;
         }
 
-        @media (min-width: 768px) {
-            body {
-                padding-bottom: 48px;
-            }
+        .sn * {
+            box-sizing: border-box;
         }
 
-        .container {
-            max-width: 950px;
-            margin: 40px auto 50px;
-            padding: 0 24px;
+        .sn {
+            width: min(1060px, calc(100% - 36px));
+            margin: 0 auto;
+            padding: 40px 0 32px;
         }
 
-        .eyebrow {
-            color: #68816f;
-            font-size: 13px;
+        .sn [hidden] {
+            display: none !important;
+        }
+
+        .sn h1 {
+            font: 600 clamp(32px, 5vw, 44px) var(--serif);
+            margin: 0 0 12px;
+        }
+
+        .sn h2 {
+            font-size: 21px;
+            margin: 0;
+        }
+
+        .sn h3 {
+            font-size: 16px;
+            margin: 0;
+        }
+
+        .sn p {
+            color: var(--muted);
+            line-height: 1.55;
+            margin: 7px 0;
+        }
+
+        .sn .eyebrow {
+            color: var(--green);
+            font-size: 12px;
+            letter-spacing: 1.3px;
             font-weight: 700;
-            letter-spacing: 1px;
+            margin-bottom: 10px;
         }
 
-        h1 {
-            font-family: "Playfair Display", Georgia, serif;
-            font-size: 38px;
+        .sn button,
+        .sn input,
+        .sn textarea {
+            font: inherit;
+        }
+
+        .sn button {
+            cursor: pointer;
+            border: 0;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-weight: 600;
+        }
+
+        .sn button:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+        }
+
+        .sn .primary {
+            background: var(--green);
+            color: white;
+        }
+
+        .sn .secondary {
+            background: var(--mint);
+            color: var(--green);
+        }
+
+        .sn .danger {
+            background: #f7e9e6;
+            color: #8b392e;
+        }
+
+        .sn .link {
+            background: none;
+            color: var(--green);
+            padding: 6px 0;
+            text-decoration: underline;
+        }
+
+        .sn .hero {
+            background: linear-gradient(120deg, #273f32, #54735b);
+            border-radius: 20px;
+            color: #fff;
+            padding: 24px;
+            margin: 24px 0;
+        }
+
+        .sn .hero p {
+            color: #dae4db;
+        }
+
+        .sn .hero h2 {
+            font: 600 34px var(--serif);
+            margin: 8px 0;
+        }
+
+        .sn .track {
+            height: 8px;
+            border-radius: 9px;
+            background: #ffffff30;
+            overflow: hidden;
+            margin: 14px 0 8px;
+        }
+
+        .sn .fill {
+            height: 100%;
+            background: #e7d9a4;
+            width: 0%;
+            transition: width .2s;
+        }
+
+        .sn .heading {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+            margin: 26px 0 14px;
+            flex-wrap: wrap;
+        }
+
+        .sn .grid {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit,
+                minmax(min(100%, 300px), 1fr)
+            );
+            gap: 14px;
+        }
+
+        .sn .card {
+            background: white;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 18px;
+            min-width: 0;
+        }
+
+        .sn .card.selected {
+            border-color: #67846b;
+        }
+
+        .sn .row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .sn .space {
+            justify-content: space-between;
+        }
+
+        .sn .small {
+            font-size: 13px;
+        }
+
+        .sn .muted {
+            color: var(--muted);
+        }
+
+        .sn .stamp {
+            color: var(--green);
+            font-size: 12px;
+            margin: 10px 0 0;
+        }
+
+        .sn .choice {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            color: var(--green);
+            font-weight: 600;
+        }
+
+        .sn input[type=checkbox] {
+            accent-color: var(--green);
+            width: 17px;
+            height: 17px;
+        }
+
+        .sn .fields {
+            border-top: 1px solid var(--line);
+            padding-top: 12px;
+            margin-top: 12px;
+        }
+
+        .sn input[type=time],
+        .sn input[type=text],
+        .sn textarea {
+            padding: 10px;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            color: var(--ink);
+            background: white;
+        }
+
+        .sn .custom-fields input,
+        .sn .custom-fields textarea {
+            width: 100%;
+            margin: 6px 0 12px;
+        }
+
+        .sn details {
+            margin-top: 12px;
+        }
+
+        .sn details summary {
+            color: var(--green);
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .sn dl {
+            font-size: 13px;
             margin: 10px 0;
         }
 
-        .intro {
-            color: #68736b;
-            line-height: 1.7;
-            margin-bottom: 28px;
+        .sn dt {
+            font-weight: 700;
+            margin: 8px 0 2px;
         }
 
-        .highlight {
-            background: #315c46;
-            color: white;
-            padding: 24px;
-            border-radius: 15px;
-            margin-bottom: 30px;
-        }
-
-        .highlight p {
-            opacity: .85;
-            font-size: 13px;
-        }
-
-        .highlight h2 {
-            font-size: 22px;
-            margin-top: 8px;
-        }
-
-        .section-heading {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 15px;
-        }
-
-        .section-heading h2 {
-            font-size: 20px;
-        }
-
-        .prayer-list {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 15px;
-        }
-
-        .prayer {
-            background: white;
-            border: 1px solid #e4e7df;
-            border-radius: 14px;
-            padding: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-        }
-
-        .prayer h3 {
-            font-size: 16px;
-            margin-bottom: 5px;
-        }
-
-        .prayer p {
-            color: #68736b;
-            font-size: 12px;
+        .sn dd {
+            margin: 0;
+            color: var(--muted);
             line-height: 1.5;
         }
 
-        .prayer button {
-            border: 0;
-            border-radius: 9px;
-            padding: 10px 13px;
-            background: #e8eee7;
-            color: #315c46;
-            font-weight: 700;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-
-        .prayer button.done {
-            background: #315c46;
-            color: white;
-        }
-
-        .add-button {
-            background: #315c46;
-            color: white;
-            border: none;
-            border-radius: 9px;
-            padding: 11px 16px;
-            font-weight: 700;
-            cursor: pointer;
-        }
-
-        .add-form {
-            background: white;
-            border: 1px solid #e4e7df;
-            border-radius: 14px;
-            padding: 22px;
-            margin-bottom: 22px;
-            display: none;
-        }
-
-        .add-form.show {
-            display: block;
-        }
-
-        .add-form label {
-            display: block;
-            font-size: 13px;
-            font-weight: 700;
-            margin: 13px 0 7px;
-        }
-
-        .add-form input {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #dfe4dc;
-            border-radius: 9px;
-            font: inherit;
-            outline-color: #315c46;
-        }
-
-        .form-actions {
-            display: flex;
-            gap: 10px;
-            margin-top: 18px;
-        }
-
-        .form-actions button {
-            padding: 11px 16px;
-            border: none;
-            border-radius: 9px;
-            cursor: pointer;
-            font-weight: 700;
-        }
-
-        .save-button {
-            background: #315c46;
-            color: white;
-        }
-
-        .cancel-button {
-            background: #e8eee7;
-            color: #315c46;
-        }
-
-        .delete-button {
-            background: transparent !important;
-            color: #a34d45 !important;
-            padding: 5px !important;
+        .sn a.reference {
+            color: var(--green);
             font-size: 12px;
         }
 
-        .custom-prayer {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-        }
-
-        .custom-prayer .prayer-top {
-            width: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-        }
-
-        .custom-prayer .prayer-bottom {
-            width: 100%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-top: 12px;
-            gap: 10px;
-        }
-
-        .note {
-            margin-top: 25px;
-            padding: 18px;
-            background: #e8eee7;
+        .sn .notice {
             border-radius: 12px;
-            color: #315c46;
-            font-size: 13px;
-            line-height: 1.7;
+            background: var(--mint);
+            padding: 13px 16px;
+            color: var(--green);
+            margin: 14px 0;
         }
 
-        .toast {
+        .sn .error {
+            background: #f9e9e7;
+            color: #8b392e;
+        }
+
+        .sn .toolbar {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin: 18px 0;
+        }
+
+        .sn .toast {
             position: fixed;
-            top: 50%;
             left: 50%;
-            transform: translate(-50%, -40%);
-            background: #214633;
+            bottom: 86px;
+            transform: translateX(-50%);
+            background: #294333;
             color: white;
-            padding: 20px 28px;
-            border-radius: 16px;
-            font-size: 15px;
-            box-shadow: 0 20px 60px #0004;
-            opacity: 0;
-            pointer-events: none;
-            transition: .25s ease;
-            z-index: 40;
-            text-align: center;
-            width: max-content;
-            max-width: calc(100% - 32px);
+            padding: 13px 18px;
+            border-radius: 12px;
+            box-shadow: 0 7px 28px #0002;
+            z-index: 9999;
+            max-width: 90vw;
         }
 
-        .toast.show {
-            opacity: 1;
-            transform: translate(-50%, -50%);
+        .sn .custom-fields {
+            max-width: 580px;
+            margin: 16px 0;
         }
 
         @media (max-width: 600px) {
-            h1 {
-                font-size: 30px;
+            .sn {
+                padding-top: 24px;
             }
 
-            .prayer-list {
-                grid-template-columns: 1fr;
+            .sn .heading h2 {
+                width: 100%;
             }
 
-            .section-heading {
-                align-items: flex-start;
-            }
-
-            .toast {
-                bottom: 84px;
+            .sn .hero {
+                padding: 20px;
             }
         }
     </style>
 </head>
 
 <body>
-    @include('partials.navbar')
 
-    <main class="container">
-        <span class="eyebrow">CATATAN IBADAH</span>
-        <h1>Sholat Sunnah</h1>
-        <p class="intro">
-            Catat berbagai sholat sunnah yang telah kamu kerjakan.
-            Kamu juga bisa menambahkan jenis sholat sunnah lainnya.
+@include('partials.navbar')
+
+<main class="sn" id="sunnahApp">
+
+    <div class="eyebrow">CATATAN IBADAH</div>
+
+    <h1>Sholat Sunnah</h1>
+
+    <p>
+        Susun rutinitas sunnahmu, atur pengingat pribadi,
+        dan catat ibadah yang sudah kamu lakukan.
+    </p>
+
+    <div id="snStatus" class="notice" role="status">
+        Memuat pilihan ibadah...
+    </div>
+
+    <button
+        type="button"
+        id="snRetry"
+        class="secondary"
+        hidden>
+        Muat ulang
+    </button>
+
+    <section id="snHome" hidden>
+
+        <div class="hero">
+
+            <p>Progres sunnah pilihanmu hari ini</p>
+
+            <h2 id="snCount">0 dari 0 selesai</h2>
+
+            <div class="track">
+                <div id="snFill" class="fill"></div>
+            </div>
+
+            <p id="snNext"></p>
+
+        </div>
+
+        <div class="heading">
+
+            <h2>Rutinitas sunnahku</h2>
+
+            <button id="snEditChoice" class="secondary">
+                Personalisasi
+            </button>
+
+        </div>
+
+        <div id="snLibur" class="notice" hidden>
+            Mode Libur aktif.
+            Pencatatan dan reminder dijeda.
+        </div>
+
+        <div id="snList" class="grid"></div>
+
+        <div class="toolbar">
+
+            <button id="snMore" class="secondary">
+                + Pilih ibadah lainnya
+            </button>
+
+            <button id="snAdd" class="primary">
+                + Tambah sendiri
+            </button>
+
+        </div>
+
+    </section>
+
+    <section id="snCatalog" hidden>
+
+        <div class="heading">
+
+            <h2>Personalisasi ibadahmu</h2>
+
+            <button id="snAddCatalog" class="secondary">
+                + Tambah sendiri
+            </button>
+
+        </div>
+
+        <p>
+            Pilih ibadah yang ingin ditampilkan.
+            Kamu dapat mengaktifkan reminder harian
+            untuk setiap pilihan.
         </p>
 
-        <section class="highlight">
-            <p>Catatan sholat sunnahmu</p>
-            <h2 id="summary">Belum ada ibadah yang dicatat</h2>
-        </section>
+        <p class="small">
+            Panduan merupakan ringkasan rujukan yang
+            tercantum pada masing-masing kartu.
+            Jam reminder merupakan pilihan pribadi (WIB),
+            bukan penentu sahnya waktu sholat.
+        </p>
 
-        <div class="section-heading">
-            <h2>Sholat Sunnah Harian</h2>
-        </div>
+        <div
+            id="snCustomForm"
+            class="card custom-fields"
+            hidden>
 
-        <div class="prayer-list" id="dailyList">
-            <div class="prayer">
-                <div>
-                    <h3>Sholat Rawatib</h3>
-                    <p>Sebelum atau sesudah sholat wajib</p>
+            <h3 id="snFormTitle">
+                Tambah sholat sunnah pribadi
+            </h3>
+
+            <form id="snForm">
+
+                <label for="snName">
+                    Nama sholat sunnah
+                </label>
+
+                <input
+                    id="snName"
+                    type="text"
+                    maxlength="50"
+                    required
+                    placeholder="Contoh: Sholat Taubat">
+
+                <label for="snNote">
+                    Keterangan / panduan pribadi (opsional)
+                </label>
+
+                <textarea
+                    id="snNote"
+                    rows="3"
+                    maxlength="500"
+                    placeholder="Tujuan atau ketentuan ibadah"></textarea>
+
+                <div class="row">
+
+                    <button
+                        class="primary"
+                        type="submit">
+                        Simpan jenis ibadah
+                    </button>
+
+                    <button
+                        class="secondary"
+                        type="button"
+                        id="snFormCancel">
+                        Batal
+                    </button>
+
                 </div>
-                <button onclick="togglePrayer(this, 'Rawatib')">Tandai</button>
-            </div>
 
-            <div class="prayer">
-                <div>
-                    <h3>Sholat Dhuha</h3>
-                    <p>Pagi hingga menjelang Dzuhur</p>
-                </div>
-                <button onclick="togglePrayer(this, 'Dhuha')">Tandai</button>
-            </div>
-
-            <div class="prayer">
-                <div>
-                    <h3>Sholat Tahajud</h3>
-                    <p>Dikerjakan pada malam hari setelah tidur</p>
-                </div>
-                <button onclick="togglePrayer(this, 'Tahajud')">Tandai</button>
-            </div>
-
-            <div class="prayer">
-                <div>
-                    <h3>Sholat Witir</h3>
-                    <p>Setelah Isya hingga sebelum Subuh</p>
-                </div>
-                <button onclick="togglePrayer(this, 'Witir')">Tandai</button>
-            </div>
-        </div>
-
-        <div class="section-heading" style="margin-top: 32px;">
-            <h2>Sholat Sunnah Lainnya</h2>
-            <button class="add-button" onclick="showAddForm()">+ Tambah</button>
-        </div>
-
-        <div class="add-form" id="addForm">
-            <h3>Tambah Sholat Sunnah</h3>
-
-            <form onsubmit="addPrayer(event)">
-                <label for="prayerName">Nama Sholat Sunnah</label>
-                <input type="text" id="prayerName" placeholder="Contoh: Sholat Taubat" required maxlength="50">
-
-                <label for="prayerNote">Keterangan (Opsional)</label>
-                <input type="text" id="prayerNote" placeholder="Contoh: Ketika ingin memohon ampun" maxlength="100">
-
-                <div class="form-actions">
-                    <button type="submit" class="save-button">Simpan</button>
-                    <button type="button" class="cancel-button" onclick="hideAddForm()">Batal</button>
-                </div>
             </form>
+
         </div>
 
-        <div class="prayer-list" id="customList"></div>
+        <div id="snCatalogGrid" class="grid"></div>
 
-        <div class="note">
-            ✨ Setiap ibadah memiliki nilai kebaikan.
-            Catat perjalanan ibadahmu dan jaga konsistensinya.
+        <div class="toolbar">
+
+            <strong id="snSelected">0 dipilih</strong>
+
+            <button class="primary" id="snSave">
+                Simpan pilihan ibadah
+            </button>
+
+            <button class="secondary" id="snCancel">
+                Batal
+            </button>
+
         </div>
-    </main>
 
-    <div class="toast" id="toast"></div>
+    </section>
 
-    @include('partials.bottomnav')
+    <div
+        id="snToast"
+        class="toast"
+        role="status"
+        hidden>
+    </div>
 
-    <script>
-        let toastTimer;
-        let customPrayers = [];
-        let customCompletedIds = new Set();
+</main>
 
-        const jenisIbadahSunnah = {
-            'Rawatib': 6,
-            'Dhuha': 7,
-            'Tahajud': 8,
-            'Witir': 9
-        };
+@include('partials.sunnah-history')
+@include('partials.bottomnav')
+@include('partials.sunnah-reminder')
 
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            toast.textContent = message;
-            toast.classList.add('show');
+<script defer src="{{ asset('js/sunnah-personal.js') }}"></script>
 
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.remove('show');
-            }, 2500);
-        }
-
-        function getTanggalHariIni() {
-            const tanggal = new Date();
-
-            return [
-                tanggal.getFullYear(),
-                String(tanggal.getMonth() + 1).padStart(2, '0'),
-                String(tanggal.getDate()).padStart(2, '0')
-            ].join('-');
-        }
-
-        function getTanggalCatatan(tanggalString) {
-            if (!tanggalString) return '';
-            return String(tanggalString).substring(0, 10);
-        }
-
-        function getCustomPrayers() {
-            return customPrayers;
-        }
-
-        function getSavedPrayers() {
-            return JSON.parse(localStorage.getItem('sholatYukSunnah') || '[]');
-        }
-
-        function savePrayers(prayers) {
-            localStorage.setItem('sholatYukSunnah', JSON.stringify(prayers));
-            localStorage.setItem('sholatYukSunnahCount', prayers.length);
-        }
-
-        function updateSummary() {
-            const totalWajibSunnah = getSavedPrayers().length;
-
-            const totalCustomSunnah = customPrayers.filter(prayer =>
-                customCompletedIds.has(Number(prayer.id))
-            ).length;
-
-            const total = totalWajibSunnah + totalCustomSunnah;
-
-            document.getElementById('summary').textContent =
-                total === 0 ?
-                'Belum ada ibadah yang dicatat' :
-                total + ' jenis sholat sunnah telah dicatat';
-        }
-
-        async function loadSavedPrayers() {
-            try {
-                const [ibadahResponse, jenisResponse] = await Promise.all([
-                    fetch('/api/ibadah', {
-                        headers: {
-                            'Accept': 'application/json'
-                        }
-                    }),
-                    fetch('/api/jenis-ibadah', {
-                        headers: {
-                            'Accept': 'application/json'
-                        }
-                    })
-                ]);
-
-                const ibadahResult = await ibadahResponse.json();
-                const jenisResult = await jenisResponse.json();
-
-                if (!ibadahResponse.ok || !jenisResponse.ok) {
-                    throw new Error('Gagal mengambil data ibadah.');
-                }
-
-                const tanggalHariIni = getTanggalHariIni();
-                const completed = [];
-
-                document.querySelectorAll('#dailyList .prayer').forEach(item => {
-                    const name = item.querySelector('h3').textContent.replace('Sholat ', '');
-                    const button = item.querySelector('button');
-                    const id = jenisIbadahSunnah[name];
-
-                    const record = ibadahResult.data.find(item =>
-                        Number(item.jenis_ibadah_id) === id &&
-                        getTanggalCatatan(item.tanggal) === tanggalHariIni
-                    );
-
-                    button.classList.remove('done');
-                    button.textContent = 'Tandai';
-
-                    if (record && record.status === 'selesai') {
-                        button.classList.add('done');
-                        button.textContent = 'Selesai ✓';
-                        completed.push(name);
-                    }
-                });
-
-                savePrayers(completed);
-
-                customPrayers = jenisResult.data.filter(item =>
-                    item.user_id !== null
-                );
-
-                customCompletedIds = new Set(
-                    ibadahResult.data
-                    .filter(item =>
-                        item.status === 'selesai' &&
-                        getTanggalCatatan(item.tanggal) === tanggalHariIni
-                    )
-                    .map(item => Number(item.jenis_ibadah_id))
-                );
-
-                renderCustomPrayers();
-                updateSummary();
-
-            } catch (error) {
-                console.error('Gagal memuat sholat sunnah:', error);
-                showToast('Gagal memuat catatan sholat sunnah.');
-            }
-        }
-
-        async function togglePrayer(button, prayerIdentifier) {
-            const isCustom = typeof prayerIdentifier === 'number';
-
-            const id = isCustom ?
-                prayerIdentifier :
-                jenisIbadahSunnah[prayerIdentifier];
-
-            if (!id) {
-                showToast('Jenis sholat tidak ditemukan.');
-                return;
-            }
-
-            const sudahDitandai = button.classList.contains('done');
-
-            if (sudahDitandai) {
-                const yakin = confirm('Apakah kamu yakin ingin membatalkan catatan ini?');
-                if (!yakin) return;
-            }
-
-            button.disabled = true;
-
-            const statusBaru = sudahDitandai ? 'belum' : 'selesai';
-
-            try {
-                const response = await fetch('/api/ibadah', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector(
-                            'meta[name="csrf-token"]'
-                        ).content
-                    },
-                    body: JSON.stringify({
-                        jenis_ibadah_id: id,
-                        tanggal: getTanggalHariIni(),
-                        status: statusBaru
-                    })
-                });
-
-                const result = await response.json();
-
-                if (!response.ok) {
-                    throw new Error(result.message || 'Gagal menyimpan catatan.');
-                }
-
-                if (statusBaru === 'selesai') {
-                    button.classList.add('done');
-                    button.textContent = 'Selesai ✓';
-
-                    if (isCustom) {
-                        customCompletedIds.add(id);
-                    }
-
-                    showToast('Sholat berhasil dicatat!');
-                } else {
-                    button.classList.remove('done');
-                    button.textContent = 'Tandai';
-
-                    if (isCustom) {
-                        customCompletedIds.delete(id);
-                    }
-
-                    showToast('Catatan sholat berhasil dibatalkan.');
-                }
-
-                if (!isCustom) {
-                    const completed = getSavedPrayers();
-
-                    const updated = statusBaru === 'selesai' ? [...new Set([...completed, prayerIdentifier])] :
-                        completed.filter(item => item !== prayerIdentifier);
-
-                    savePrayers(updated);
-                }
-
-                updateSummary();
-
-            } catch (error) {
-                console.error('Gagal menyimpan sholat:', error);
-                showToast(error.message || 'Terjadi kesalahan.');
-
-            } finally {
-                button.disabled = false;
-            }
-        }
-
-        function showAddForm() {
-            document.getElementById('addForm').classList.add('show');
-            document.getElementById('prayerName').focus();
-        }
-
-        function hideAddForm() {
-            document.getElementById('addForm').classList.remove('show');
-            document.querySelector('#addForm form').reset();
-        }
-
-        async function addPrayer(event) {
-            event.preventDefault();
-
-            const name = document.getElementById('prayerName').value.trim();
-            const note = document.getElementById('prayerNote').value.trim();
-
-            if (!name) {
-                showToast('Nama sholat sunnah harus diisi!');
-                return;
-            }
-
-            const standardNames = Object.keys(jenisIbadahSunnah);
-
-            const duplicate = customPrayers.some(prayer =>
-                prayer.nama_ibadah.toLowerCase() === name.toLowerCase()
-            );
-
-            if (
-                duplicate ||
-                standardNames.some(item => item.toLowerCase() === name.toLowerCase())
-            ) {
-                showToast('Sholat tersebut sudah ada di daftar!');
-                return;
-            }
-
-            const submitButton = document.querySelector(
-                '#addForm button[type="submit"]'
-            );
-
-            submitButton.disabled = true;
-
-            try {
-                const response = await fetch('/api/jenis-ibadah', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector(
-                            'meta[name="csrf-token"]'
-                        ).content
-                    },
-                    body: JSON.stringify({
-                        nama_ibadah: name,
-                        keterangan: note || null
-                    })
-                });
-
-                const result = await response.json();
-
-                if (!response.ok) {
-                    throw new Error(result.message || 'Gagal menambahkan sholat.');
-                }
-
-                customPrayers.push(result.data);
-
-                renderCustomPrayers();
-                updateSummary();
-                hideAddForm();
-
-                showToast('Sholat ' + name + ' berhasil ditambahkan!');
-
-            } catch (error) {
-                console.error('Gagal menambahkan sholat:', error);
-                showToast(error.message || 'Terjadi kesalahan.');
-
-            } finally {
-                submitButton.disabled = false;
-            }
-        }
-
-        function renderCustomPrayers() {
-            const list = document.getElementById('customList');
-
-            list.innerHTML = '';
-
-            customPrayers.forEach(prayer => {
-                const card = document.createElement('div');
-                card.className = 'prayer custom-prayer';
-
-                const top = document.createElement('div');
-                top.className = 'prayer-top';
-
-                const info = document.createElement('div');
-
-                const title = document.createElement('h3');
-                title.textContent = prayer.nama_ibadah;
-
-                const description = document.createElement('p');
-                description.textContent =
-                    prayer.keterangan || 'Sholat sunnah tambahan';
-
-                info.append(title, description);
-                top.append(info);
-
-                const bottom = document.createElement('div');
-                bottom.className = 'prayer-bottom';
-
-                const button = document.createElement('button');
-
-                const isCompleted = customCompletedIds.has(Number(prayer.id));
-
-                button.textContent = isCompleted ? 'Selesai ✓' : 'Tandai';
-
-                if (isCompleted) {
-                    button.classList.add('done');
-                }
-
-                button.onclick = () => togglePrayer(button, Number(prayer.id));
-
-                const deleteButton = document.createElement('button');
-                deleteButton.className = 'delete-button';
-                deleteButton.textContent = 'Hapus';
-                deleteButton.onclick = () => deletePrayer(Number(prayer.id));
-
-                bottom.append(button, deleteButton);
-                card.append(top, bottom);
-                list.append(card);
-            });
-        }
-
-        async function deletePrayer(id) {
-            const prayer = customPrayers.find(item => Number(item.id) === id);
-
-            if (!prayer) return;
-
-            const yakin = confirm(
-                'Apakah kamu yakin ingin menghapus ' + prayer.nama_ibadah + '?'
-            );
-
-            if (!yakin) return;
-
-            try {
-                const response = await fetch('/api/jenis-ibadah/' + id, {
-                    method: 'DELETE',
-                    headers: {
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector(
-                            'meta[name="csrf-token"]'
-                        ).content
-                    }
-                });
-
-                const result = await response.json();
-
-                if (!response.ok) {
-                    throw new Error(result.message || 'Gagal menghapus sholat.');
-                }
-
-                customPrayers = customPrayers.filter(
-                    item => Number(item.id) !== id
-                );
-
-                customCompletedIds.delete(id);
-
-                renderCustomPrayers();
-                updateSummary();
-
-                showToast('Sholat ' + prayer.nama_ibadah + ' berhasil dihapus!');
-
-            } catch (error) {
-                console.error('Gagal menghapus sholat:', error);
-                showToast(error.message || 'Terjadi kesalahan.');
-            }
-        }
-
-        loadSavedPrayers();
-    </script>
 </body>
-
 </html>

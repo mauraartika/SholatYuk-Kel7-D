@@ -91,3 +91,4 @@
 </nav>
 
 @vite('resources/js/app.js')
+@include('partials.sunnah-reminder')

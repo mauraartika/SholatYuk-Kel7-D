@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\JenisIbadahController;
 use App\Http\Controllers\SuaraAdzanController;
+use App\Http\Controllers\SunnahPersonalController;
 
 // Route::get('/', function () {
 //     return view('home');
@@ -162,5 +163,20 @@ Route::middleware(['auth'])->group(function () {
         return view('statistik-progres');
     })->name('statistik-progres');
 
+     // UC-05: Personalisasi Sholat Sunnah
+Route::prefix('api/sunnah-personal')->group(function () {
+    Route::get('/', [
+        SunnahPersonalController::class, 'index'
+    ]);
+    Route::put('/pilihan', [
+        SunnahPersonalController::class, 'simpan'
+    ]);
+    Route::get('/ringkasan', [
+        SunnahPersonalController::class, 'ringkasan'
+    ]);
+    Route::post('/reminder', [
+        SunnahPersonalController::class, 'reminder'
+    ]);
+});
 
 });
