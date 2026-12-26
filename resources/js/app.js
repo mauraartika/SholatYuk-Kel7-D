@@ -1,6 +1,9 @@
+import '../css/notifikasi-teman.css';
+
 import './bootstrap';
 import './jadwal-sholat';
 import './prayer-notif';
+import './notifikasi-teman';
 
 function showPrayerModal(name, time = "") {
     // hapus modal lama jika masih ada

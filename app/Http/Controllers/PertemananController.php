@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use App\Models\Notifikasi;
 
 class PertemananController extends Controller
 {
@@ -18,6 +19,13 @@ class PertemananController extends Controller
         $userId = Auth::id();
 
         $jumlahPesanBelumDibaca = $this->getUnreadSocialMessageCounts($userId);
+
+        Notifikasi::query()
+            ->where('penerima_id', $userId)
+            ->where('jenis', 'sosial')
+            ->whereNull('streak_id')
+            ->where('status_baca', false)
+            ->update(['status_baca' => true]);
 
         // Daftar pertemanan yang sudah diterima
         $teman = Pertemanan::with(['pengguna1', 'pengguna2'])
@@ -182,13 +190,13 @@ class PertemananController extends Controller
 
         return back()->with('success', 'Permintaan pertemanan berhasil diterima.');
     }
-
     /**
      * Menolak permintaan pertemanan.
      */
     public function reject($id)
     {
-        $userId = Auth::id();
+        $user = Auth::user();
+        $userId = $user->id;
 
         $permintaan = Pertemanan::where('id', $id)
             ->where('status', 'pending')
@@ -199,17 +207,25 @@ class PertemananController extends Controller
             ->where('pengirim_id', '!=', $userId)
             ->firstOrFail();
 
-        // Tidak ada status ditolak di enum database.
-        // Karena itu, permintaan pending dihapus.
-        $permintaan->delete();
+        DB::transaction(function () use ($permintaan, $user) {
+            Notifikasi::create([
+                'pengirim_id' => $user->id,
+                'penerima_id' => $permintaan->pengirim_id,
+                'streak_id' => null,
+                'jenis' => 'sosial',
+                'isi_pesan' => $user->name . ' menolak permintaan pertemananmu.',
+                'waktu_kirim' => now(),
+                'status_baca' => false,
+            ]);
+
+            // Tidak ada status ditolak di enum database.
+            // Karena itu, permintaan pending dihapus.
+            $permintaan->delete();
+        });
 
         return back()->with('success', 'Permintaan pertemanan ditolak.');
     }
 
-    /**
-     * Menghitung pesan pengingat sosial yang belum dibaca
-     * berdasarkan masing-masing pengirim.
-     */
     private function getUnreadSocialMessageCounts(int $userId)
     {
         return DB::table('notifikasi')

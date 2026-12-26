@@ -421,7 +421,7 @@
                         <div class="header-subtitle">Teman ibadah SholatYuk</div>
                     </div>
 
-                    <div class="streak-badge">
+                    <div class="streak-badge" id="streakBadge">
                         🔥 {{ $streak['jumlah_hari'] }} hari
                     </div>
 
@@ -430,26 +430,24 @@
                 {{-- Informasi streak --}}
                 <section class="streak-panel">
 
-                    @if ($streak['aktif'])
-                        <div class="streak-number">
+                    <div class="streak-number" id="streakNumber">
+                        @if ($streak['aktif'])
                             🔥 {{ $streak['jumlah_hari'] }} hari
-                        </div>
-                    @else
-                        <div class="streak-number">
+                        @else
                             🔥 {{ $streak['jumlah_hari'] }} / 3
-                        </div>
-                    @endif
+                        @endif
+                    </div>
 
                     <div class="progress">
                         @for ($i = 1; $i <= 3; $i++)
-                            <div
-                                class="progress-segment
-                                {{ $streak['progres_aktivasi'] >= $i ? 'filled' : '' }}">
+                            <div class="progress-segment
+                                {{ $streak['progres_aktivasi'] >= $i ? 'filled' : '' }}"
+                                data-progress-step="{{ $i }}">
                             </div>
                         @endfor
                     </div>
 
-                    <div class="streak-status">
+                    <div class="streak-status" id="streakStatus">
                         @if ($streak['aktif'])
                             Streak bersama sudah aktif!
                         @else
@@ -464,14 +462,14 @@
 
                     <div class="activity-item">
                         <div class="activity-label">Aktivitas kamu hari ini</div>
-                        <div class="activity-value {{ $kamuSudahMengirim ? 'done' : 'pending' }}">
+                        <div id="activityMe" class="activity-value {{ $kamuSudahMengirim ? 'done' : 'pending' }}">
                             {{ $kamuSudahMengirim ? '✓ Sudah mengirim' : 'Belum mengirim' }}
                         </div>
                     </div>
 
                     <div class="activity-item">
                         <div class="activity-label">Aktivitas teman hari ini</div>
-                        <div class="activity-value {{ $temanSudahMengirim ? 'done' : 'pending' }}">
+                        <div id="activityFriend" class="activity-value {{ $temanSudahMengirim ? 'done' : 'pending' }}">
                             {{ $temanSudahMengirim ? '✓ Sudah mengirim' : 'Belum mengirim' }}
                         </div>
                     </div>
@@ -488,7 +486,8 @@
                             $pesanSaya = (int) $item->pengirim_id === (int) auth()->id();
                         @endphp
 
-                        <div class="message-row {{ $pesanSaya ? 'outgoing' : 'incoming' }}">
+                        <div class="message-row {{ $pesanSaya ? 'outgoing' : 'incoming' }}"
+                            data-message-id="{{ $item->id }}">
 
                             <div class="message-bubble">
 
@@ -571,12 +570,151 @@
         @include('partials.bottomnav')
 
         <script>
+            window.activeStreakFriendId = {{ (int) $teman->id }};
+
             document.addEventListener('DOMContentLoaded', function() {
                 const chatBody = document.getElementById('chatBody');
+                const pollUrl = @json(route('teman.streak.pesan', $teman->id));
 
                 if (chatBody) {
                     chatBody.scrollTop = chatBody.scrollHeight;
                 }
+
+                // Ambil ID pesan terakhir yang sudah dirender oleh Blade.
+                let lastMessageId = 0;
+                document.querySelectorAll('#chatBody .message-row[data-message-id]').forEach((row) => {
+                    const id = Number(row.dataset.messageId || 0);
+                    if (id > lastMessageId) {
+                        lastMessageId = id;
+                    }
+                });
+
+                function escapeHtml(text) {
+                    return String(text ?? '').replace(/[&<>"']/g, (char) => ({
+                        '&': '&amp;',
+                        '<': '&lt;',
+                        '>': '&gt;',
+                        '"': '&quot;',
+                        "'": '&#039;',
+                    } [char]));
+                }
+
+                function appendMessage(msg) {
+                    if (!chatBody || document.querySelector(`#chatBody .message-row[data-message-id="${msg.id}"]`)) {
+                        return;
+                    }
+
+                    chatBody.querySelector('.empty-chat')?.remove();
+
+                    const row = document.createElement('div');
+                    row.className = `message-row ${msg.is_mine ? 'outgoing' : 'incoming'}`;
+                    row.dataset.messageId = String(msg.id);
+
+                    const senderHtml = msg.is_mine ?
+                        '' :
+                        `<div class="message-sender">${escapeHtml(msg.sender_name)}</div>`;
+
+                    row.innerHTML = `
+                        <div class="message-bubble">
+                            ${senderHtml}
+                            <div class="message-text">${escapeHtml(msg.message)}</div>
+                            <div class="message-time">${escapeHtml(msg.formatted_time)}</div>
+                        </div>
+                    `;
+
+                    chatBody.appendChild(row);
+                    chatBody.scrollTop = chatBody.scrollHeight;
+                }
+
+                function updateRoomMeta(data) {
+                    const activityMe = document.getElementById('activityMe');
+                    const activityFriend = document.getElementById('activityFriend');
+
+                    if (activityMe) {
+                        activityMe.className = `activity-value ${data.kamu_sudah_mengirim ? 'done' : 'pending'}`;
+                        activityMe.textContent = data.kamu_sudah_mengirim ? '✓ Sudah mengirim' : 'Belum mengirim';
+                    }
+
+                    if (activityFriend) {
+                        activityFriend.className = `activity-value ${data.teman_sudah_mengirim ? 'done' : 'pending'}`;
+                        activityFriend.textContent = data.teman_sudah_mengirim ? '✓ Sudah mengirim' : 'Belum mengirim';
+                    }
+
+                    if (!data.streak) {
+                        return;
+                    }
+
+                    const streakBadge = document.getElementById('streakBadge');
+                    const streakNumber = document.getElementById('streakNumber');
+                    const streakStatus = document.getElementById('streakStatus');
+
+                    if (streakBadge) {
+                        streakBadge.textContent = `🔥 ${data.streak.jumlah_hari} hari`;
+                    }
+
+                    if (streakNumber) {
+                        streakNumber.textContent = data.streak.aktif ?
+                            `🔥 ${data.streak.jumlah_hari} hari` :
+                            `🔥 ${data.streak.jumlah_hari} / 3`;
+                    }
+
+                    if (streakStatus) {
+                        streakStatus.textContent = data.streak.aktif ?
+                            'Streak bersama sudah aktif!' :
+                            `Progres aktivasi: ${data.streak.progres_aktivasi} dari 3 hari`;
+                    }
+
+                    document.querySelectorAll('[data-progress-step]').forEach((stepEl) => {
+                        const step = Number(stepEl.dataset.progressStep || 0);
+                        stepEl.classList.toggle('filled', Number(data.streak.progres_aktivasi || 0) >= step);
+                    });
+                }
+
+                let isPollingChat = false;
+
+                async function pollChatMessages() {
+                    if (isPollingChat || document.hidden) {
+                        return;
+                    }
+
+                    isPollingChat = true;
+
+                    try {
+                        const response = await fetch(`${pollUrl}?after_id=${lastMessageId}`, {
+                            headers: {
+                                Accept: 'application/json',
+                            },
+                        });
+
+                        if (!response.ok) {
+                            return;
+                        }
+
+                        const data = await response.json();
+
+                        for (const msg of data.messages ?? []) {
+                            const msgId = Number(msg.id || 0);
+                            if (msgId > lastMessageId) {
+                                lastMessageId = msgId;
+                            }
+                            appendMessage(msg);
+                        }
+
+                        updateRoomMeta(data);
+                    } catch (error) {
+                        console.error('Gagal memuat pesan baru:', error);
+                    } finally {
+                        isPollingChat = false;
+                    }
+                }
+
+                setInterval(pollChatMessages, 5000);
+
+                window.addEventListener('pageshow', () => {
+                    if (!document.hidden) {
+                        pollChatMessages();
+                    }
+                });
 
                 const reminderForm = document.querySelector('.composer form');
 
