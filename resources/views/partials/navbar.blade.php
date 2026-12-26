@@ -98,6 +98,7 @@
             height: 68px;
             padding: 0 20px;
         }
+
         .sy-nav-links,
         .sy-user-name {
             display: none;
@@ -115,14 +116,21 @@
         <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}">
             Beranda
         </a>
-        <a href="{{ route('masjid-terdekat.index') }}" class="{{ request()->routeIs('masjid-terdekat.*') ? 'active' : '' }}">
+        <a href="{{ route('masjid-terdekat.index') }}"
+            class="{{ request()->routeIs('masjid-terdekat.*') ? 'active' : '' }}">
             Masjid Terdekat
         </a>
         <a href="{{ route('arah-kiblat') }}" class="{{ request()->routeIs('arah-kiblat') ? 'active' : '' }}">
             Arah Kiblat
         </a>
-        <a href="{{ route('leaderboard') }}" class="{{ request()->routeIs('leaderboard', 'teman.*') ? 'active' : '' }}">
-            Komunitas
+        <a href="{{ route('leaderboard') }}"
+            class="sy-community-link {{ request()->routeIs('leaderboard', 'teman.*') ? 'active' : '' }}">
+
+            <span>Komunitas</span>
+
+            <span class="sy-unread-badge" id="community-unread-badge-desktop" style="display: none;"
+                aria-label="Notifikasi belum dibaca">
+            </span>
         </a>
     </nav>
 

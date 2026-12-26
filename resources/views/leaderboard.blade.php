@@ -77,6 +77,49 @@
             margin: auto;
         }
 
+        /* COMMUNITY TABS */
+        .community-tabs {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 24px;
+            padding: 5px;
+            background: var(--mint);
+            border: 1px solid #d8e2d6;
+            border-radius: 999px;
+        }
+
+        .community-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 18px;
+            border-radius: 999px;
+            color: var(--green-dark);
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: .2s ease;
+        }
+
+        .community-tab:hover:not(.active) {
+            background: rgba(255, 255, 255, .6);
+        }
+
+        .community-tab.active {
+            background: var(--green);
+            color: var(--white);
+            box-shadow: 0 2px 8px rgba(33, 70, 51, .18);
+        }
+
+        .community-tab-dot {
+            display: none;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ef4444;
+        }
+
         /* PERIOD FILTER */
         .period {
             display: flex;
@@ -341,6 +384,20 @@
                 semangat untuk menjaga konsistensi ibadah
                 bersama komunitas SholatYuk.
             </p>
+
+            <nav class="community-tabs" aria-label="Navigasi Komunitas">
+                <a href="{{ route('leaderboard') }}"
+                    class="community-tab {{ request()->routeIs('leaderboard') ? 'active' : '' }}">
+                    <span>🏆 Leaderboard</span>
+                </a>
+
+                <a href="{{ route('teman.index') }}"
+                    class="community-tab {{ request()->routeIs('teman.*') ? 'active' : '' }}">
+                    <span>👥 Teman Ibadah</span>
+                    <span class="community-tab-dot" data-community-unread-dot
+                        aria-label="Ada pengingat belum dibaca"></span>
+                </a>
+            </nav>
         </section>
 
         <!-- FILTER -->

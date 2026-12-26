@@ -115,11 +115,22 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/teman/{id}/tolak', [PertemananController::class, 'reject'])
         ->name('teman.reject');
 
+    // API Notifikasi Pengingat Sholat Teman
+    Route::get('/api/notifikasi-teman', [
+        SharedStreakController::class,
+        'pollFriendNotifications'
+    ])->name('api.notifikasi-teman');
+
     // Fitur Streak Bersama
     Route::get('/teman/{id}/streak', [
         SharedStreakController::class,
         'show'
     ])->name('teman.streak');
+
+    Route::get('/teman/{id}/streak/pesan', [
+        SharedStreakController::class,
+        'pollMessages'
+    ])->name('teman.streak.pesan');
 
     Route::post('/teman/{id}/streak/pengingat', [
         SharedStreakController::class,
@@ -162,5 +173,11 @@ Route::middleware(['auth'])->group(function () {
         return view('statistik-progres');
     })->name('statistik-progres');
 
+    Route::get('/api/notifikasi-teman/unread', [
+        SharedStreakController::class,
+        'unreadFriendNotifications'
+    ])->name('api.notifikasi-teman.unread');
 
+    Route::post('/api/notifikasi-teman/sosial/baca', [SharedStreakController::class, 'markSocialInfoRead'])
+        ->name('api.notifikasi-teman.sosial.baca');
 });

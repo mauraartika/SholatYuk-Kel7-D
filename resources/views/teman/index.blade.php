@@ -63,6 +63,48 @@
             line-height: 1.7;
         }
 
+        .community-tabs {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 22px;
+            padding: 5px;
+            background: var(--mint);
+            border: 1px solid #d8e2d6;
+            border-radius: 999px;
+        }
+
+        .community-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 18px;
+            border-radius: 999px;
+            color: var(--green-dark);
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: .2s ease;
+        }
+
+        .community-tab:hover:not(.active) {
+            background: rgba(255, 255, 255, .6);
+        }
+
+        .community-tab.active {
+            background: var(--green);
+            color: var(--white);
+            box-shadow: 0 2px 8px rgba(33, 70, 51, .18);
+        }
+
+        .community-tab-dot {
+            display: none;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ef4444;
+        }
+
         .card {
             background: var(--white);
             padding: 23px 25px;
@@ -312,6 +354,19 @@
             <div class="eyebrow">KOMUNITAS SHOLATYUK</div>
             <h1>Teman Ibadah</h1>
             <p>Terhubung dan saling mengingatkan untuk menjaga kebiasaan ibadah sehari-hari.</p>
+            <nav class="community-tabs" aria-label="Navigasi Komunitas">
+                <a href="{{ route('leaderboard') }}"
+                    class="community-tab {{ request()->routeIs('leaderboard') ? 'active' : '' }}">
+                    <span>🏆 Leaderboard</span>
+                </a>
+
+                <a href="{{ route('teman.index') }}"
+                    class="community-tab {{ request()->routeIs('teman.*') ? 'active' : '' }}">
+                    <span>👥 Teman Ibadah</span>
+                    <span class="community-tab-dot" data-community-unread-dot
+                        aria-label="Ada pengingat belum dibaca"></span>
+                </a>
+            </nav>
         </div>
 
         {{-- Notifikasi --}}
@@ -387,149 +442,167 @@
             @endisset
         </div>
 
-        {{-- Permintaan Masuk --}}
-        <div class="card">
-            <h2>Permintaan Masuk</h2>
+        <div id="teman-lists-wrapper">
+            {{-- Permintaan Masuk --}}
+            <div class="card">
+                <h2 style="display: flex; align-items: center; gap: 8px;">
+                    <span>Permintaan Masuk</span>
+                    <span data-friend-request-badge
+                        style="
+                            display: {{ $permintaanMasuk->count() > 0 ? 'inline-flex' : 'none' }};
+                            align-items: center;
+                            justify-content: center;
+                            min-width: 20px;
+                            height: 20px;
+                            padding: 0 6px;
+                            border-radius: 999px;
+                            background: #dc3545;
+                            color: white;
+                            font-size: 11px;
+                            font-weight: 700;
+                        ">
+                        {{ $permintaanMasuk->count() > 99 ? '99+' : $permintaanMasuk->count() }}
+                    </span>
+                </h2>
 
-            @forelse($permintaanMasuk as $item)
-                <div class="user-item">
-                    <div class="user-info">
-                        <div class="avatar">
-                            {{ strtoupper(substr($item->pengirim->name, 0, 1)) }}
+                @forelse($permintaanMasuk as $item)
+                    <div class="user-item">
+                        <div class="user-info">
+                            <div class="avatar">
+                                {{ strtoupper(substr($item->pengirim->name, 0, 1)) }}
+                            </div>
+
+                            <div>
+                                <div class="user-name">
+                                    {{ $item->pengirim->name }}
+                                </div>
+                                <div class="user-email">
+                                    {{ $item->pengirim->email }}
+                                </div>
+                                <span class="section-label">Menunggu konfirmasi</span>
+                            </div>
                         </div>
 
-                        <div>
-                            <div class="user-name">
-                                {{ $item->pengirim->name }}
-                            </div>
-                            <div class="user-email">
-                                {{ $item->pengirim->email }}
-                            </div>
-                            <span class="section-label">Menunggu konfirmasi</span>
-                        </div>
-                    </div>
+                        <div class="actions">
+                            <form action="{{ route('teman.accept', $item->id) }}" method="POST">
+                                @csrf
 
-                    <div class="actions">
-                        <form action="{{ route('teman.accept', $item->id) }}" method="POST">
-                            @csrf
+                                <button type="submit" class="btn-success">
+                                    Terima
+                                </button>
+                            </form>
 
-                            <button type="submit" class="btn-success">
-                                Terima
-                            </button>
-                        </form>
+                            <form action="{{ route('teman.reject', $item->id) }}" method="POST">
+                                @csrf
+                                @method('DELETE')
 
-                        <form action="{{ route('teman.reject', $item->id) }}" method="POST">
-                            @csrf
-                            @method('DELETE')
-
-                            <button type="submit" class="btn-danger">
-                                Tolak
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            @empty
-                <div class="empty">
-                    Belum ada permintaan pertemanan masuk.
-                </div>
-            @endforelse
-        </div>
-
-        {{-- Permintaan Keluar --}}
-        <div class="card">
-            <h2>Permintaan Terkirim</h2>
-
-            @forelse($permintaanKeluar as $item)
-                @php
-                    $penerima = $item->pengguna1_id == auth()->id() ? $item->pengguna2 : $item->pengguna1;
-                @endphp
-
-                <div class="user-item">
-                    <div class="user-info">
-                        <div class="avatar">
-                            {{ strtoupper(substr($penerima->name, 0, 1)) }}
-                        </div>
-
-                        <div>
-                            <div class="user-name">
-                                {{ $penerima->name }}
-                            </div>
-                            <div class="user-email">
-                                {{ $penerima->email }}
-                            </div>
-                            <span class="section-label">Menunggu jawaban</span>
+                                <button type="submit" class="btn-danger">
+                                    Tolak
+                                </button>
+                            </form>
                         </div>
                     </div>
-                </div>
-            @empty
-                <div class="empty">
-                    Belum ada permintaan yang kamu kirim.
-                </div>
-            @endforelse
-        </div>
+                @empty
+                    <div class="empty">
+                        Belum ada permintaan pertemanan masuk.
+                    </div>
+                @endforelse
+            </div>
 
-        {{-- Daftar Teman --}}
-        <div class="card">
-            <h2>Daftar Teman ({{ $teman->count() }})</h2>
+            {{-- Permintaan Keluar --}}
+            <div class="card">
+                <h2>Permintaan Terkirim</h2>
 
-            @forelse($teman as $item)
-                @php
-                    $temanSaya = $item->pengguna1_id == auth()->id() ? $item->pengguna2 : $item->pengguna1;
+                @forelse($permintaanKeluar as $item)
+                    @php
+                        $penerima = $item->pengguna1_id == auth()->id() ? $item->pengguna2 : $item->pengguna1;
+                    @endphp
 
-                    $jumlahBelumDibaca = (int) ($jumlahPesanBelumDibaca[$temanSaya->id] ?? 0);
-                @endphp
-
-                <div class="user-item">
-                    <div class="user-info">
-                        <div class="avatar">
-                            {{ strtoupper(substr($temanSaya->name, 0, 1)) }}
-                        </div>
-
-                        <div>
-                            <div class="user-name">
-                                {{ $temanSaya->name }}
+                    <div class="user-item">
+                        <div class="user-info">
+                            <div class="avatar">
+                                {{ strtoupper(substr($penerima->name, 0, 1)) }}
                             </div>
 
-                            @if ($jumlahBelumDibaca > 0)
-                                <span
+                            <div>
+                                <div class="user-name">
+                                    {{ $penerima->name }}
+                                </div>
+                                <div class="user-email">
+                                    {{ $penerima->email }}
+                                </div>
+                                <span class="section-label">Menunggu jawaban</span>
+                            </div>
+                        </div>
+                    </div>
+                @empty
+                    <div class="empty">
+                        Belum ada permintaan yang kamu kirim.
+                    </div>
+                @endforelse
+            </div>
+
+            {{-- Daftar Teman --}}
+            <div class="card">
+                <h2>Daftar Teman ({{ $teman->count() }})</h2>
+
+                @forelse($teman as $item)
+                    @php
+                        $temanSaya = $item->pengguna1_id == auth()->id() ? $item->pengguna2 : $item->pengguna1;
+
+                        $jumlahBelumDibaca = (int) ($jumlahPesanBelumDibaca[$temanSaya->id] ?? 0);
+                    @endphp
+
+                    <div class="user-item">
+                        <div class="user-info">
+                            <div class="avatar">
+                                {{ strtoupper(substr($temanSaya->name, 0, 1)) }}
+                            </div>
+
+                            <div>
+                                <div class="user-name">
+                                    {{ $temanSaya->name }}
+                                </div>
+
+                                <span class="friend-unread-badge" data-unread-badge-for="{{ $temanSaya->id }}"
                                     style="
-                                    display: inline-flex;
-                                    align-items: center;
-                                    justify-content: center;
-                                    min-width: 20px;
-                                    height: 20px;
-                                    padding: 0 6px;
-                                    margin-top: 5px;
-                                    border-radius: 999px;
-                                    background: #dc3545;
-                                    color: white;
-                                    font-size: 11px;
-                                    font-weight: 700;
-                                ">
+                                        display: {{ $jumlahBelumDibaca > 0 ? 'inline-flex' : 'none' }};
+                                        align-items: center;
+                                        justify-content: center;
+                                        min-width: 20px;
+                                        height: 20px;
+                                        padding: 0 6px;
+                                        margin-top: 5px;
+                                        border-radius: 999px;
+                                        background: #dc3545;
+                                        color: white;
+                                        font-size: 11px;
+                                        font-weight: 700;
+                                    ">
                                     {{ $jumlahBelumDibaca > 99 ? '99+' : $jumlahBelumDibaca }}
                                 </span>
-                            @endif
 
-                            <div class="user-email">
-                                {{ $temanSaya->email }}
+                                <div class="user-email">
+                                    {{ $temanSaya->email }}
+                                </div>
+                                <span class="section-label" style="background:#e5f3e8;color:#28613b;">
+                                    Sudah berteman
+                                </span>
                             </div>
-                            <span class="section-label" style="background:#e5f3e8;color:#28613b;">
-                                Sudah berteman
-                            </span>
+                        </div>
+                        <div class="actions">
+                            <a href="{{ route('teman.streak', $temanSaya->id) }}" class="btn btn-primary"
+                                style="text-decoration:none;">
+                                Ruang Pengingat
+                            </a>
                         </div>
                     </div>
-                    <div class="actions">
-                        <a href="{{ route('teman.streak', $temanSaya->id) }}" class="btn btn-primary"
-                            style="text-decoration:none;">
-                            Ruang Pengingat
-                        </a>
+                @empty
+                    <div class="empty">
+                        Kamu belum memiliki teman. Yuk, mulai terhubung!
                     </div>
-                </div>
-            @empty
-                <div class="empty">
-                    Kamu belum memiliki teman. Yuk, mulai terhubung!
-                </div>
-            @endforelse
+                @endforelse
+            </div>
         </div>
 
     </div>
